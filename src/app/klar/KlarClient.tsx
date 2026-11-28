@@ -101,9 +101,11 @@ export function KlarStapel() {
       box.style.removeProperty('--ku-unten');
     };
     const pruefen = () => (mq.matches ? aus() : ein());
-    pruefen();
+    // A-0171: Start im Leerlauf (nach dem ersten Bild), damit das Messen aller Abschnitte den Seitenaufbau nicht bremst
+    const ric = (window as any).requestIdleCallback as undefined | ((f: () => void, o?: { timeout: number }) => number);
+    const idle = ric ? ric(pruefen, { timeout: 1500 }) : window.setTimeout(pruefen, 300);
     mq.addEventListener?.('change', pruefen);
-    return () => { mq.removeEventListener?.('change', pruefen); aus(); };
+    return () => { if (ric) (window as any).cancelIdleCallback?.(idle); else clearTimeout(idle); mq.removeEventListener?.('change', pruefen); aus(); };
   }, []);
   return null;
 }

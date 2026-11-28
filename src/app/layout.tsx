@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <FunnelView />
         {/* Magicline-Chatbot (Mitglieder-/Interessenten-Chat) auf allen Seiten */}
-        <Script id="ml-chat-launcher" strategy="afterInteractive">{`/* Fit-Inn Chat-Launcher v3: eigener leichter Knopf im Hauptdokument, kein Iframe, erscheint sofort.
+        <Script id="ml-chat-launcher" strategy="lazyOnload">{`/* A-0171: strategy lazyOnload (startet nach dem Laden im Leerlauf, blockiert den ersten Eindruck nicht). Fit-Inn Chat-Launcher v3: eigener leichter Knopf im Hauptdokument, kein Iframe, erscheint sofort.
    NEU v3: Einmal pro Sitzung erscheint ueber dem Knopf eine Begruessungs-Sprechblase (Avatar "Lena", Tipp-Punkte ~0,8 s, dann Text),
    Feder-Animation von der Knopf-Ecke aus (nur transform/opacity). Text = Magicline-Teaser, wenn das Widget schon geladen ist
    (sonst Fallback; in sessionStorage gemerkt). X schliesst fuer die Sitzung, Tipp auf die Blase oeffnet den Chat.
