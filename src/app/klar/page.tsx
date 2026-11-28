@@ -8,6 +8,7 @@ import footer from '@/content/10-footer.json';
 import './klar.css';
 import './unten.css';
 import ConsentLink from '@/components/ConsentLink';
+import Rueckruf from './Rueckruf';
 
 // /klar – ENTWURF 19.11.2026: aufgeräumte Angebotsseite (Maßstab Übersichtlichkeit: GymPod-Kampagnenseite, eigene Gestaltung/Texte).
 // Ein Ziel (Probetraining → /konfigurator?q=klar), kein Menü, ~7 Bildschirme mobil. Nicht im Index.
@@ -75,6 +76,7 @@ export default function Page() {
           </div>
           <BuchenKnopf quelle="hero" />
           <p className="kl-note">Kostenlos und unverbindlich. Du entscheidest erst danach.</p>
+          <Rueckruf telLabel={footer.phoneLabel} telHref={footer.phoneHref} />
         </div>
       </section>
       {/* 2–8 · Alles unter dem Kopf: Variante A/B/C (Entwurf 19.11.), siehe Unten.tsx */}

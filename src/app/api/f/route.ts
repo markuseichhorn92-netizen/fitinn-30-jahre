@@ -18,7 +18,7 @@ import { kvEnabled, kvPipeline } from '@/lib/kv';
 import { ABSPRUNG_SCHRITTE, absprungErlaubt } from '@/lib/absprung';
 
 export const runtime = 'nodejs';
-const STEPS = /^(view|start-(ios|android|wlan)|open|submit|ok|fail|cta_seen|consent_shown|consent_accept|consent_necessary|s_(slot|goal|experience|focus|name|contact|address|confirm|hint)|kf_(ziel|erfahrung|zeit|fokus|plan|termin|daten|fertig))$/;
+const STEPS = /^(view|start-(ios|android|wlan)|open|submit|ok|fail|cta_seen|consent_shown|consent_accept|consent_necessary|s_(slot|goal|experience|focus|name|contact|address|confirm|hint)|kf_(ziel|erfahrung|zeit|fokus|plan|termin|daten|fertig)|rueckruf_(open|ok|fail))$/;
 const PAGE = /^\/[a-z0-9\-/]{0,60}$/;
 const SRC = /^[a-z0-9-]{0,24}$/;
 const KEEP_SECONDS = 400 * 24 * 3600;

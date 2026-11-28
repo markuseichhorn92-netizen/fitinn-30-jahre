@@ -81,8 +81,8 @@ body:has(.kl) { background: #F4FAFB; color: #14252D; }
 .kl-hero .kl-btn:focus-visible { outline-color: #fff; }
 .kl-hero .kl-note { font-size: 13px; color: rgba(255, 255, 255, .82); text-align: center; margin-top: 8px !important; }
 @media (max-width: 360px) { .kl-gross strong { font-size: 64px; } .kl-ort { font-size: 30px; } }
-/* A-0171: Handy – Kopf ca. 60 px niedriger, damit die drei Vorteile über dem Cookie-Hinweis (ca. 120 px) im ersten Bildschirm stehen */
-@media (max-width: 699px) { .kl-kopf { margin-bottom: clamp(84px, 14svh, 200px); } }
+/* A-0171: Handy – Kopf ca. 140 px niedriger (inkl. Platz für die Rückruf-Zeile), damit die drei Vorteile über dem Cookie-Hinweis (ca. 120 px) im ersten Bildschirm stehen */
+@media (max-width: 699px) { .kl-kopf { margin-bottom: clamp(30px, 4svh, 200px); } }
 @media (min-width: 700px) {
   .kl-hero { min-height: min(900px, 100vh); display: flex; align-items: center; }
   .kl-hero-foto img { object-position: 50% 50%; }
@@ -97,3 +97,22 @@ body:has(.kl) { background: #F4FAFB; color: #14252D; }
   .kl-hero .kl-btn { display: inline-flex; width: auto; padding: 0 36px; }
   .kl-tel { top: 20px; right: 24px; }
 }
+
+/* A-0171 · Rückruf-Weg unter dem Hauptknopf (ruhige Textzeile, öffnet ein Fenster mit Name + Telefon) */
+.kl-rueck { margin-top: 2px; min-height: 44px; padding: 8px 14px; background: none; border: 0; color: rgba(255, 255, 255, .9); font-weight: 600; font-size: 14px; line-height: 1.3; font-family: inherit; cursor: pointer; text-align: center; }
+.kl-rueck u { text-underline-offset: 3px; }
+.kl-rueck:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.kl-dlg { border: 0; padding: 0; border-radius: 22px; width: min(92vw, 420px); background: #fff; color: var(--ink); box-shadow: 0 30px 80px -20px rgba(6, 50, 60, .6); font-family: inherit; }
+.kl-dlg::backdrop { background: rgba(6, 50, 60, .6); }
+.kl-dlg-in { position: relative; padding: 26px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.kl-dlg form { display: flex; flex-direction: column; gap: 12px; }
+.kl-dlg h2 { font-size: 22px; padding-right: 36px; }
+.kl-dlg p { font-size: 15px; line-height: 1.45; color: var(--grau); }
+.kl-dlg label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 700; }
+.kl-dlg input:not(.kl-sr) { min-height: 48px; padding: 0 14px; border: 1.5px solid var(--linie); border-radius: 12px; font-size: 17px; font-family: inherit; color: var(--ink); background: var(--eis); }
+.kl-dlg input:not(.kl-sr):focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--petrol); }
+.kl-dlg .kl-btn { width: 100%; border: 0; cursor: pointer; font-family: inherit; }
+.kl-dlg .kl-btn:disabled { opacity: .7; cursor: wait; }
+.kl-dlg small { font-size: 12.5px; line-height: 1.45; color: var(--grau); }
+.kl-dlg-x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none; font-size: 28px; line-height: 1; font-family: inherit; color: var(--ink); cursor: pointer; border-radius: 50%; }
+.kl-dlg-x:focus-visible { outline: 3px solid var(--gold); }
