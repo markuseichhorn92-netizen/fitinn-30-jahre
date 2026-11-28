@@ -61,14 +61,14 @@
 .meta .veg { color: #2F6B2F; border-color: #CFE3C9; }
 
 .box { margin-top: 18px; background: #fff; border-radius: 22px; padding: 18px 18px 20px; box-shadow: 0 14px 36px rgba(16,126,151,.10), 0 1px 3px rgba(20,37,45,.05); }
-.naehr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
-.naehr div { background: #F1F8F9; border-radius: 14px; padding: 10px 6px; text-align: center; }
+.naehr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0; }
+.naehr div { background: #F1F8F9; border-radius: 14px; padding: 10px 2px; min-width: 0; text-align: center; }
 .naehr dt { font-size: 12px; font-weight: 700; color: #475467; }
 .naehr dd { margin: 4px 0 0; font-size: 22px; font-weight: 800; color: #0A4958; }
 .naehr dd small { font-size: 13px; font-weight: 700; }
 .naehr .ew { background: #0A4958; }
 .naehr .ew dt, .naehr .ew dd { color: #fff; }
-@media (max-width: 380px) { .naehr { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .naehr { grid-template-columns: repeat(6, 1fr); } .naehr div { grid-column: span 2; } .naehr div:nth-child(n+4) { grid-column: span 3; } }
 
 .zutaten { list-style: none; margin: 0; padding: 0; }
 .zutaten li + li { border-top: 1px solid rgba(20,37,45,.08); }

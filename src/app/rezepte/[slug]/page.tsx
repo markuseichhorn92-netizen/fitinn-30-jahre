@@ -60,7 +60,9 @@ export default async function Page({ params }: P) {
             <div className={s.ew}><dt>Eiweiß</dt><dd>{n.eiweiss}<small> g</small></dd></div>
             <div><dt>Kohlenhydrate</dt><dd>{n.kh}<small> g</small></dd></div>
             <div><dt>Fett</dt><dd>{n.fett}<small> g</small></dd></div>
+            <div><dt>Ballaststoffe</dt><dd>{n.ballast}<small> g</small></dd></div>
           </dl>
+          <p className={s.klein}>Berechnet aus den Mengen unten{r.portionen > 1 ? ` (Rezept für ${portText(r)})` : ''}. Salz, Pfeffer und Gewürze sind nicht mitgerechnet.</p>
         </section>
 
         <section className={s.box} aria-labelledby="zutaten">

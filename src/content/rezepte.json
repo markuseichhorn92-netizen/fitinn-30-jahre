@@ -1,5 +1,5 @@
 {
- "hinweis": "Allgemeine Ernährungstipps, keine individuelle Beratung und kein Ersatz für ärztlichen Rat. Nährwerte sind Näherungswerte (ca.). Bei Allergien oder Vorerkrankungen bitte Zutaten und Mengen mit Fachpersonal abstimmen.",
+ "hinweis": "Allgemeine Ernährungstipps, keine individuelle Beratung und kein Ersatz für ärztlichen Rat. Nährwerte sind Näherungswerte (ca.) pro Portion, berechnet aus den genannten Mengen (Quellen: Bundeslebensmittelschlüssel, USDA FoodData Central); Salz, Pfeffer und Gewürze sind nicht mitgerechnet. Bei Allergien oder Vorerkrankungen bitte Zutaten und Mengen mit Fachpersonal abstimmen.",
  "kategorien": [
   {
    "id": "abnehmen",
@@ -108,7 +108,8 @@
     "kcal": 435,
     "eiweiss": 29,
     "kh": 52,
-    "fett": 9
+    "fett": 9,
+    "ballast": 12
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -150,7 +151,8 @@
     "kcal": 410,
     "eiweiss": 27,
     "kh": 25,
-    "fett": 22
+    "fett": 22,
+    "ballast": 6
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -191,7 +193,8 @@
     "kcal": 380,
     "eiweiss": 33,
     "kh": 31,
-    "fett": 12
+    "fett": 12,
+    "ballast": 7
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -229,7 +232,8 @@
     "kcal": 535,
     "eiweiss": 34,
     "kh": 54,
-    "fett": 19
+    "fett": 19,
+    "ballast": 7
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -270,7 +274,8 @@
     "kcal": 280,
     "eiweiss": 15,
     "kh": 38,
-    "fett": 5
+    "fett": 5,
+    "ballast": 10
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -281,7 +286,9 @@
     "1 Dose gehackte Tomaten (400 g)",
     "1 EL Olivenöl",
     "1 l Gemüsebrühe",
-    "Saft von 1/2 Zitrone"
+    "Saft von 1/2 Zitrone",
+    "1 TL Kurkuma und 1 TL Kreuzkümmel",
+    "Salz und Pfeffer"
    ],
    "schritte": [
     "Zwiebeln, Möhren und Knoblauch würfeln und im Öl 5 Minuten andünsten.",
@@ -313,7 +320,8 @@
     "kcal": 515,
     "eiweiss": 46,
     "kh": 55,
-    "fett": 11
+    "fett": 11,
+    "ballast": 7
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -355,7 +363,8 @@
     "kcal": 370,
     "eiweiss": 21,
     "kh": 26,
-    "fett": 19
+    "fett": 19,
+    "ballast": 10
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -364,7 +373,8 @@
     "200 g Kirschtomaten",
     "200 g Kichererbsen (Dose, abgetropft)",
     "100 g Feta",
-    "2 TL Olivenöl"
+    "2 TL Olivenöl",
+    "1 TL Oregano, Salz und Pfeffer"
    ],
    "schritte": [
     "Ofen auf 200 °C Ober-/Unterhitze vorheizen.",
@@ -396,7 +406,8 @@
     "kcal": 400,
     "eiweiss": 46,
     "kh": 21,
-    "fett": 12
+    "fett": 12,
+    "ballast": 9
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -436,7 +447,8 @@
     "kcal": 510,
     "eiweiss": 39,
     "kh": 56,
-    "fett": 11
+    "fett": 11,
+    "ballast": 10
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -447,7 +459,8 @@
     "150 g Zwiebeln",
     "100 g Mais (Dose)",
     "2 TL Rapsöl",
-    "160 g Basmatireis (Rohgewicht, 40 g je Portion)"
+    "160 g Basmatireis (Rohgewicht, 40 g je Portion)",
+    "1 TL Chilipulver, 1 TL Paprikapulver, 1 TL Kreuzkümmel, Salz"
    ],
    "schritte": [
     "Zwiebeln würfeln und im Öl glasig anbraten, Hack zugeben und krümelig braten.",
@@ -479,7 +492,8 @@
     "kcal": 570,
     "eiweiss": 38,
     "kh": 44,
-    "fett": 25
+    "fett": 25,
+    "ballast": 11
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -487,7 +501,8 @@
     "400 g Süßkartoffeln",
     "300 g Brokkoli",
     "2 TL Olivenöl",
-    "Saft von 1/2 Zitrone"
+    "Saft von 1/2 Zitrone",
+    "1 kleine Handvoll Dill oder Petersilie, Salz und Pfeffer"
    ],
    "schritte": [
     "Ofen auf 200 °C vorheizen. Süßkartoffeln in Spalten schneiden, mit der Hälfte des Öls mischen und 15 Minuten backen.",
@@ -520,7 +535,8 @@
     "kcal": 470,
     "eiweiss": 20,
     "kh": 55,
-    "fett": 17
+    "fett": 17,
+    "ballast": 12
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -562,7 +578,8 @@
     "kcal": 485,
     "eiweiss": 19,
     "kh": 57,
-    "fett": 18
+    "fett": 18,
+    "ballast": 11
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -574,7 +591,8 @@
     "1 daumengroßes Stück Ingwer",
     "2 Knoblauchzehen",
     "1 TL Rapsöl",
-    "120 g Basmatireis (Rohgewicht)"
+    "120 g Basmatireis (Rohgewicht)",
+    "2 TL Kurkuma, 1 TL Kreuzkümmel, Salz und Pfeffer"
    ],
    "schritte": [
     "Ingwer und Knoblauch fein hacken und im Öl 1 Minute anbraten, 2 TL Kurkuma und 1 TL Kreuzkümmel kurz mitrösten.",
@@ -607,7 +625,8 @@
     "kcal": 540,
     "eiweiss": 21,
     "kh": 57,
-    "fett": 22
+    "fett": 22,
+    "ballast": 14
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -615,7 +634,8 @@
     "250 ml Milch 1,5 %",
     "100 g Beeren (frisch oder TK)",
     "15 g Walnüsse",
-    "1 EL geschroteter Leinsamen"
+    "1 EL geschroteter Leinsamen",
+    "1 Prise Zimt"
    ],
    "schritte": [
     "Haferflocken mit der Milch unter Rühren 3 bis 4 Minuten aufkochen, bis der Brei cremig ist.",
@@ -646,7 +666,8 @@
     "kcal": 495,
     "eiweiss": 37,
     "kh": 62,
-    "fett": 9
+    "fett": 9,
+    "ballast": 10
    },
    "vielEiweiss": true,
    "zutaten": [
@@ -655,7 +676,8 @@
     "400 g gehackte Tomaten",
     "200 g Zucchini",
     "2 Knoblauchzehen",
-    "2 TL Olivenöl"
+    "2 TL Olivenöl",
+    "einige Blätter Basilikum, Salz und Pfeffer"
    ],
    "schritte": [
     "Nudeln in Salzwasser bissfest kochen.",
@@ -685,10 +707,11 @@
    "portionen": 4,
    "veg": "vegan",
    "naehr": {
-    "kcal": 175,
-    "eiweiss": 4,
+    "kcal": 190,
+    "eiweiss": 5,
     "kh": 17,
-    "fett": 9
+    "fett": 11,
+    "ballast": 5
    },
    "vielEiweiss": false,
    "zutaten": [
@@ -698,7 +721,9 @@
     "1 großes Stück Ingwer",
     "100 ml Kokosmilch",
     "1 EL Olivenöl",
-    "800 ml Gemüsebrühe"
+    "800 ml Gemüsebrühe",
+    "10 g Kürbiskerne (zum Bestreuen, optional)",
+    "1 Prise Muskat, Salz und Pfeffer"
    ],
    "schritte": [
     "Kürbis, Möhren, Zwiebel und Ingwer klein schneiden und im Öl 5 Minuten andünsten.",
@@ -731,7 +756,8 @@
     "kcal": 485,
     "eiweiss": 29,
     "kh": 46,
-    "fett": 19
+    "fett": 19,
+    "ballast": 5
    },
    "vielEiweiss": true,
    "zutaten": [
