@@ -34,7 +34,7 @@
 
 /* Handy: kompakte Leiste (≈ 90 px), „Nur notwendige“ und „Akzeptieren“ gleich groß. Einstellungen öffnen die volle Ansicht. */
 @media (max-width: 767px) {
-  .wrap { padding: 0 8px calc(16px + env(safe-area-inset-bottom)); }
+  .wrap { padding: 0 8px calc(8px + env(safe-area-inset-bottom)); }
   .wrap.iab { padding-bottom: max(76px, calc(24px + env(safe-area-inset-bottom))); }
   .box:not(.boxOpen) { max-height: none; overflow: visible; padding: 8px 10px; border-radius: 16px; }
   .box:not(.boxOpen) .title, .box:not(.boxOpen) .long { display: none; }
@@ -43,6 +43,19 @@
   .box:not(.boxOpen) .btns { grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
   .box:not(.boxOpen) .btn { min-height: 48px; padding: 8px 4px; border-radius: 12px; font-size: 13px; white-space: nowrap; }
   .box:not(.boxOpen) .btns .link { grid-column: auto; margin: 0; min-height: 48px; padding: 6px 4px; font-size: 13px; white-space: nowrap; }
+}
+
+/* A-0171: Computer/Tablet ab 768 px = schmale Leiste unten (ca. 80 px statt 275 px), damit Preis und Hauptknopf frei bleiben.
+   Gleiche Texte (Kurzfassung wie am Handy), Einstellungen öffnen weiter die volle Ansicht. */
+@media (min-width: 768px) {
+  .wrap { padding: 0 16px calc(12px + env(safe-area-inset-bottom)); }
+  .box:not(.boxOpen) { display: flex; align-items: center; gap: 24px; max-width: 1120px; max-height: none; overflow: visible; padding: 10px 14px 10px 22px; border-radius: 18px; }
+  .box:not(.boxOpen) .title, .box:not(.boxOpen) .long { display: none; }
+  .box:not(.boxOpen) .short { display: inline; }
+  .box:not(.boxOpen) .text { flex: 1; font-size: 14px; line-height: 1.4; }
+  .box:not(.boxOpen) .btns { display: flex; align-items: center; flex: none; gap: 8px; margin: 0; }
+  .box:not(.boxOpen) .btn { min-height: 46px; padding: 0 20px; white-space: nowrap; }
+  .box:not(.boxOpen) .btns .link { grid-column: auto; margin: 0; padding: 0 10px; white-space: nowrap; }
 }
 
 /* Look „hell & warm“ (nur Startseite) */

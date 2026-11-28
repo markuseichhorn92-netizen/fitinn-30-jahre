@@ -81,6 +81,8 @@ body:has(.kl) { background: #F4FAFB; color: #14252D; }
 .kl-hero .kl-btn:focus-visible { outline-color: #fff; }
 .kl-hero .kl-note { font-size: 13px; color: rgba(255, 255, 255, .82); text-align: center; margin-top: 8px !important; }
 @media (max-width: 360px) { .kl-gross strong { font-size: 64px; } .kl-ort { font-size: 30px; } }
+/* A-0171: Handy – Kopf ca. 60 px niedriger, damit die drei Vorteile über dem Cookie-Hinweis (ca. 120 px) im ersten Bildschirm stehen */
+@media (max-width: 699px) { .kl-kopf { margin-bottom: clamp(84px, 14svh, 200px); } }
 @media (min-width: 700px) {
   .kl-hero { min-height: min(900px, 100vh); display: flex; align-items: center; }
   .kl-hero-foto img { object-position: 50% 50%; }
