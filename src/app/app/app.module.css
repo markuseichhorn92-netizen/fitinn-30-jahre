@@ -125,3 +125,20 @@
 .consent { color: #475467 !important; display: inline-block; padding: 12px 4px !important; }
 /* Platz für den Chat-Knopf unten rechts, damit „Cookie-Einstellungen“ antippbar bleibt */
 .foot { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* A-0276 Design-Feinschliff (impeccable / design-taste / emil) */
+.h1, .h2, .appTitle { text-wrap: balance; }
+.lead, .vp, .p { text-wrap: pretty; }
+.hero .stores { margin-top: 24px; }
+.hero .jump { margin-top: 18px; gap: 8px 16px; }
+.hero .jump a { min-height: 44px; padding: 8px 4px; border: 0; border-bottom: 2px solid rgba(255,255,255,.45); border-radius: 0; font-size: 15px; }
+.hero .jump a:hover { border-bottom-color: #FFB54F; }
+.store { transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.store:active { transform: scale(.98); }
+.faq summary { transition: color .16s; }
+.faq summary:active { color: #0C6478; }
+.hero .jump a:focus-visible, .colLink:focus-visible, .links a:focus-visible { outline: 3px solid #FFB54F; outline-offset: 3px; }
+.page a:not(.store) { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .store { transition: none; } .store:active { transform: none; } }
+.heroLabel { margin: 30px 0 0 !important; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.heroLabel + .stores { margin-top: 12px; }

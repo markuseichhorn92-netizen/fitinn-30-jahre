@@ -118,3 +118,12 @@
 .consent { color: var(--muted) !important; display: inline-block; padding: 12px 4px !important; }
 /* Platz für den Chat-Knopf unten rechts, damit „Cookie-Einstellungen“ antippbar bleibt */
 .foot { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* A-0276 Design-Feinschliff */
+.title, .cardTitle { text-wrap: balance; }
+.cardText, .hint { text-wrap: pretty; }
+.store { transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.store:active { transform: scale(.98); }
+.page a:focus-visible { outline: 3px solid var(--accent-on-white); outline-offset: 3px; border-radius: 4px; }
+/* zweite App: ruhiger als die Fit-Inn-App (Hauptkarte zuerst) */
+@media (prefers-reduced-motion: reduce) { .store { transition: none; } .store:active { transform: none; } }

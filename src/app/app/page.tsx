@@ -57,10 +57,13 @@ export default function Page() {
       lead="Die Fit-Inn App für Mitgliedschaft, Punkte und Prämien. Die Technogym App für dein Training. Jede mit eigener Aufgabe."
       hero={<div className={extra.heroPhone}><Phone src="/media/app/iphone-3.webp" alt="Startseite der neuen Fit-Inn-App" cut /></div>}
       heroActions={
-        <div className={extra.jump}>
-          <a href="#fitinn">Fit-Inn App</a>
-          <a href="#technogym">Technogym App</a>
-        </div>
+        <>
+          {fitInnApp ? <p className={extra.heroLabel}>Fit-Inn App laden</p> : null}
+          {fitInnApp ? <Stores app={fitInnApp} id="app-hero" /> : null}
+          <div className={extra.jump}>
+            <a href="#technogym">Für dein Training: Technogym App ↓</a>
+          </div>
+        </>
       }
       after={
         <section className={extra.sec} aria-labelledby="faq">
