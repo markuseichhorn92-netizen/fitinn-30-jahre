@@ -40,8 +40,6 @@ export default function Page() {
   return (
     <main data-theme="c">
       <style dangerouslySetInnerHTML={{ __html: fonts }} />
-      {/* Lena-Begrüßung erst nach 25 s (statt 1,8 s): sie lag sonst beim ersten Eindruck über dem Hauptknopf. Der Chat-Knopf selbst bleibt. */}
-      <script dangerouslySetInnerHTML={{ __html: 'window.FILAUNCH=Object.assign({greetFirst:25000,greetHold:8000},window.FILAUNCH||{})' }} />
       <BwHero
         {...bw}
         bgImage={hero.bgImage}

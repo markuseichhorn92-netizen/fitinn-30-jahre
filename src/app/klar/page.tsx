@@ -49,8 +49,6 @@ export default function Page() {
   const t = INHALT[phase];
   return (
     <main className="kl" data-phase={phase} style={{ ['--kl-font' as any]: outfit.style.fontFamily }}>
-      {/* Lena-Begrüßung erst nach 25 s, damit beim ersten Eindruck nichts über Preis/Knopf liegt. Der Chat-Knopf selbst bleibt. */}
-      <script dangerouslySetInnerHTML={{ __html: 'window.FILAUNCH=Object.assign({greetFirst:25000,greetHold:8000},window.FILAUNCH||{})' }} />
 
       {/* 1 · Kopf v2 (19.11.): Aufbau wie GymPod – Logo + Ort oben, vollflächiges echtes Foto, Preis-Kachel, ein Knopf.
           Eigene Gestaltung/Texte in Markenfarben. Foto nicht animiert, mit fetchPriority=high (LCP). */}
