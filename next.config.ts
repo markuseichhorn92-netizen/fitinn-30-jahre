@@ -24,7 +24,16 @@ const nextConfig: NextConfig = {
   // 19.11.2026 Markus: /black-week soll die neue Seite /klar zeigen, Adresse bleibt /black-week (keine Weiterleitung).
   // beforeFiles, damit die alte Seite src/app/black-week nicht greift. Rückweg: diesen Block entfernen.
   async rewrites() {
-    return { beforeFiles: [{ source: '/black-week', destination: '/klar' }], afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: [
+        { source: '/black-week', destination: '/klar' },
+        // 17.12.2026 A-0391: Lena-Website-Chat (Container lena-webchat) unter dieser Adresse einbinden:
+        // <script src="https://angebot.fit-inn-trier.de/lena-chat/lena-chat.js" defer></script>. Rückweg: Zeile entfernen.
+        { source: '/lena-chat/:path*', destination: 'https://briefing.fit-inn-trier.de/lena-chat/:path*' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [
