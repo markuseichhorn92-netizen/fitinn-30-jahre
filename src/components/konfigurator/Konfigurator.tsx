@@ -327,6 +327,13 @@ export default function Konfigurator(props: Props) {
             <p className="kf-big">{fmtFull(slot.startDateTime)}</p>
             <p className="kf-sub">{trainer ? 'Mit Trainer' : 'Ohne Trainer'} · Auf Hirtenberg 8, 54296 Trier · rund 90 Minuten</p>
             {dryRun ? <p className="kf-vorschau">Vorschau: Es wurde nichts gebucht und nichts gesendet.</p> : <p className="kf-sub">Die Bestätigung kommt per E-Mail.</p>}
+            {!dryRun ? (
+              <div className="kf-wa">
+                <strong>Per WhatsApp erinnern lassen?</strong>
+                <p>Tippe auf den Knopf und sende „START“. Dann erinnert dich Lena, die KI von Fit-Inn, an deinen Termin und schickt dir Tipps zum Einstieg (höchstens zwei Nachrichten pro Woche). Abmelden geht jederzeit mit „STOP“.</p>
+                <a className="kf-ghost" href="https://wa.me/17756184723?text=START" target="_blank" rel="noopener noreferrer">WhatsApp öffnen und START senden</a>
+              </div>
+            ) : null}
             {ziel ? <div className="kf-recap"><strong>Dein Plan</strong><ul>{bausteine.map((b) => <li key={b.key}><Check />{b.titel}</li>)}</ul></div> : null}
             <div className="kf-actions">
               <button type="button" className="kf-cta" onClick={ics}>Zum Kalender hinzufügen</button>
