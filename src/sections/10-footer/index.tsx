@@ -4,6 +4,7 @@ import React from 'react';
 import Text from '@siteui/text';
 import { mediaUrl } from '@siteui/image';
 import { openConsent } from '@/lib/consent';
+import WhatsAppKontakt from '@/components/WhatsAppKontakt';
 import styles from './styles.module.css';
 
 export default function Footer({ bgColor, logo, brand, tagline, address, phoneLabel, phoneHref, email, links, copyright }: any) {
@@ -22,6 +23,7 @@ export default function Footer({ bgColor, logo, brand, tagline, address, phoneLa
           <span>{address}</span>
           <a href={phoneHref}>{phoneLabel}</a>
           <a href={`mailto:${email}`}>{email}</a>
+          <WhatsAppKontakt />
         </address>
         <nav className={styles.links}>
           {(links || []).map((l: any, i: number) => (

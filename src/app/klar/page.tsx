@@ -8,6 +8,7 @@ import footer from '@/content/10-footer.json';
 import './klar.css';
 import './unten.css';
 import ConsentLink from '@/components/ConsentLink';
+import WhatsAppKontakt from '@/components/WhatsAppKontakt';
 import Rueckruf from './Rueckruf';
 
 // /klar – ENTWURF 19.11.2026: aufgeräumte Angebotsseite (Maßstab Übersichtlichkeit: GymPod-Kampagnenseite, eigene Gestaltung/Texte).
@@ -84,6 +85,7 @@ export default function Page() {
       <p className="kl-klein">{t.kleingedrucktes}</p>
 
       <footer className="kl-fuss">
+        <WhatsAppKontakt tone="light" />
         <p>{footer.brand} · {footer.address} · <a href={footer.phoneHref}>{footer.phoneLabel}</a></p>
         <p>{footer.links.map((l, i) => <span key={l.href}>{i ? ' · ' : ''}<a href={l.href}>{l.label}</a></span>)} · <ConsentLink style={{ color: 'var(--grau)', minHeight: 24 }} /></p>
       </footer>

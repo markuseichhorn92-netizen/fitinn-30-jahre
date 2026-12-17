@@ -6,6 +6,7 @@ import localFont from 'next/font/local';
 import extra from './app.module.css';
 import '../freunde/theme-c.css';
 import ConsentLink from '@/components/ConsentLink';
+import WhatsAppKontakt from '@/components/WhatsAppKontakt';
 
 // Gemeinsame Schritt-für-Schritt-Seite hinter den Aufsteller-QR-Codes (/app/fitinn, /app/technogym).
 // Serverseitig per User-Agent: passender Store-Knopf wird hervorgehoben, beide bleiben immer sichtbar. Kein Cookie, nicht im Index.
@@ -107,6 +108,7 @@ export default async function AppShell({ app, id, badge, title, lead, hero, hero
       </div>
       <footer className={extra.foot}>
         <p>Fit-Inn Trier · Auf Hirtenberg 8, 54296 Trier</p>
+        <WhatsAppKontakt tone="light" />
         <p className={extra.links}><a href={IMPRINT}>Impressum</a><a href={PRIVACY}>Datenschutz</a><ConsentLink className={extra.consent} /></p>
       </footer>
     </main>

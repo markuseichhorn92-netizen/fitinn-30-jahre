@@ -3,6 +3,7 @@ import NextImage from 'next/image';
 import { fitInnApp, technogymApp, wlan, type StoreApp } from '@/lib/start-config';
 import styles from './start.module.css';
 import ConsentLink from '@/components/ConsentLink';
+import WhatsAppKontakt from '@/components/WhatsAppKontakt';
 
 // /start – Ziel des QR „Apps laden“ am Studio-TV: Store-Links + WLAN-Anleitung.
 // Statisch, ohne Cookie-Banner/Pixel (siehe HideOn im Root-Layout), nicht im Index.
@@ -141,6 +142,7 @@ export default function StartPage() {
 
       <footer className={styles.foot}>
         <p>Fit-Inn Trier · Auf Hirtenberg 8, 54296 Trier</p>
+        <WhatsAppKontakt tone="light" />
         <p className={styles.links}>
           <a href={IMPRINT}>Impressum</a>
           <a href={PRIVACY}>Datenschutz</a>
