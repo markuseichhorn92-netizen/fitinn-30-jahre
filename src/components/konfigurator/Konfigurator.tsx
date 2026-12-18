@@ -301,8 +301,8 @@ export default function Konfigurator(props: Props) {
               {erfahren && !trainer ? (
                 <div className={`kf-bio ${show('bio') ? 'bad' : ''}`}>
                   <strong>Kurz noch wichtig zu unseren Bio-Geräten</strong>
-                  <p>Biostrength und Biocircuit nutzt du nur mit Trainer. Die Geräte sind computergesteuert und werden persönlich auf dich eingestellt. Mit Trainer machen wir das direkt beim Termin.</p>
-                  <label className="kf-check"><input id="kf-bio" type="checkbox" checked={f.bio} onChange={(e) => setF({ ...f, bio: e.target.checked })} onBlur={() => touch('bio')} aria-invalid={!!show('bio')} aria-describedby={show('bio') ? 'kf-bio-m' : undefined} /><span>Ich habe verstanden, dass ich die Biostrength- und Biocircuit-Geräte nur mit Trainer nutzen kann. Ohne Trainer trainiere ich an den übrigen Geräten.</span></label>
+                  <p>Biostrength und Biocircuit sind unsere computergesteuerten Technogym-Kraftgeräte mit Display. Sie stellen sich automatisch auf dich ein – dafür legen wir beim ersten Mal gemeinsam mit einem Trainer dein Profil an und erklären dir die Bedienung. Deshalb nutzt du diese Geräte nur mit Trainer. Alles andere steht dir frei: die übrigen Kraftgeräte, alle Cardio-Geräte (z. B. Laufband, Rad, Crosstrainer, Rudergerät), der Freihantelbereich und der Mattenbereich.</p>
+                  <label className="kf-check"><input id="kf-bio" type="checkbox" checked={f.bio} onChange={(e) => setF({ ...f, bio: e.target.checked })} onBlur={() => touch('bio')} aria-invalid={!!show('bio')} aria-describedby={show('bio') ? 'kf-bio-m' : undefined} /><span>Ich habe verstanden: Die Biostrength- und Biocircuit-Geräte (computergesteuert, mit Display) nutze ich nur mit Trainer. Alle anderen Kraft- und Cardio-Geräte sowie den Freihantel- und Mattenbereich kann ich ohne Trainer nutzen.</span></label>
                   {show('bio') ? <em id="kf-bio-m" className="kf-err" role="alert">{err.bio}</em> : null}
                   <button type="button" className="kf-ghost kf-biobtn" onClick={() => setTrainer(true)}>Doch mit Trainer</button>
                 </div>
