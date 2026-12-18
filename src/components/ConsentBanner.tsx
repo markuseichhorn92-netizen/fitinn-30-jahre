@@ -101,7 +101,7 @@ export default function ConsentBanner({ passive = false }: { passive?: boolean }
                 </label>
                 <label className={styles.opt}>
                   <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
-                  <span><strong>Marketing</strong>Meta Pixel und Google-Tag (Google Analytics/Ads): messen, ob unsere Anzeigen auf Facebook, Instagram und Google zu Probetrainings führen. Empfänger: Meta Platforms Ireland und Google Ireland, auch in die USA. Cookies: _fbp und _gcl_au (90 Tage), _ga (bis 2 Jahre).</span>
+                  <span><strong>Marketing</strong>Meta Pixel und Google-Tag (Google Analytics/Ads): messen, ob unsere Anzeigen auf Facebook, Instagram und Google zu Probetrainings führen. Buchst du online, melden wir Meta außerdem verschlüsselt, ob du zum Probetraining gekommen bist und Mitglied wirst. Empfänger: Meta Platforms Ireland und Google Ireland, auch in die USA. Cookies: _fbp und _gcl_au (90 Tage), _ga (bis 2 Jahre).</span>
                 </label>
               </div>
             ) : null}

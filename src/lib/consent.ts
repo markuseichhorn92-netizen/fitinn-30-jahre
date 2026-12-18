@@ -9,7 +9,7 @@
 export type Consent = { v: 1; stats: boolean; media: boolean; marketing?: boolean; ts: number; id?: string; bv?: string };
 const KEY = 'fi_consent';
 // Banner-Version: bei jeder Textänderung im Banner hochzählen (Datum der Fassung)
-export const BANNER_VERSION = '2026-11-27';
+export const BANNER_VERSION = '2026-12-18'; // A-0420: Marketing-Text nennt jetzt auch Probetraining-Besuch + Mitgliedschaft
 const GA4_ID = 'G-Z8ZGP4RK08'; // = googleTag.ts (hier doppelt, damit consent.ts ohne Importe bleibt)
 // Cookies von Google (Analytics/Ads) und Meta, die nach dem Widerruf weg müssen
 const TRACKING_COOKIE = /^(_ga|_ga_.*|_gid|_gat.*|_gcl_.*|_fbp|_fbc)$/;

@@ -1,15 +1,20 @@
 // Meta Conversions API: meldet eine erfolgreich gebuchte Probetraining-Buchung serverseitig an den Pixel „Website Evelan“.
 // Dieselbe event_id wie im Browser-Pixel (metaLead) → Meta zählt den Lead nur einmal (Deduplizierung).
 // Standard: nur mit Marketing-Einwilligung aus dem Cookie-Banner. Ohne Einwilligung nur, wenn META_CAPI_OHNE_EINWILLIGUNG=1 (siehe BEREIT.md).
-// Fehler und Timeouts stören die Buchung nie (Antwort immer 200, nichts wird gespeichert, Token/Antworten werden nicht geloggt).
+// Fehler und Timeouts stören die Buchung nie (Antwort immer 200, Token/Antworten werden nicht geloggt).
+// A-0420: Nur mit Einwilligung wird zusätzlich eine Zuordnung gemerkt (gehashte E-Mail/Telefon → event_id, fbp, fbc; 120 Tage),
+// damit der VPS-Dienst meta-abschluss später „zum Probetraining gekommen“ und „Mitglied geworden“ derselben Person melden kann.
 import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { kvEnabled, kvPipeline } from '@/lib/kv';
 
 export const runtime = 'nodejs';
 
 const PIXEL_ID = process.env.META_PIXEL_ID || '847643619850700';
 const GRAPH = 'https://graph.facebook.com/v26.0';
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+const LINK_KEEP_SECONDS = 120 * 24 * 3600;
+const LINK_AB_BANNER = '2026-12-18'; // erst ab diesem Banner-Text nennt die Einwilligung Probetraining-Besuch + Mitgliedschaft
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 
 function phoneDigits(raw: string): string {
@@ -41,6 +46,7 @@ export async function POST(req: Request) {
     if (ip) user.client_ip_address = ip;
 
     // Personenbezogene Merkmale und Browser-Kennungen nur mit Einwilligung, gehasht (SHA-256, normalisiert).
+    const link: string[] = [];
     if (consent) {
       const c = b?.contact || {};
       const email = clean(c.email, 120).toLowerCase();
@@ -48,8 +54,8 @@ export async function POST(req: Request) {
       const fn = clean(c.firstname, 60).toLowerCase();
       const ln = clean(c.lastname, 60).toLowerCase();
       const zip = clean(c.zip, 10).replace(/\s/g, '').toLowerCase();
-      if (email.includes('@')) user.em = [sha(email)];
-      if (phone.length >= 8) user.ph = [sha(phone)];
+      if (email.includes('@')) { user.em = [sha(email)]; link.push(`metalink:em:${sha(email)}`); }
+      if (phone.length >= 8) { user.ph = [sha(phone)]; link.push(`metalink:ph:${sha(phone)}`); }
       if (fn) user.fn = [sha(fn)];
       if (ln) user.ln = [sha(ln)];
       if (zip) user.zp = [sha(zip)];
@@ -72,6 +78,12 @@ export async function POST(req: Request) {
       }],
     };
     if (process.env.META_CAPI_TEST_EVENT_CODE) payload.test_event_code = process.env.META_CAPI_TEST_EVENT_CODE;
+
+    // Zuordnung für spätere Abschluss-Meldungen (nur mit Einwilligung, nur Hashes + Meta-Kennungen, kein Klartext).
+    if (consent && link.length && kvEnabled && clean(b?.bv, 10) >= LINK_AB_BANNER && process.env.META_ABSCHLUSS_MERKEN !== '0') {
+      const row = JSON.stringify({ eid: eventId, fbp: user.fbp || '', fbc: user.fbc || '', src: clean(b?.source, 24), ts: Date.now(), consent: 'marketing', bv: clean(b?.bv, 10) });
+      try { await kvPipeline(link.map((k) => ['SET', k, row, 'EX', LINK_KEEP_SECONDS])); } catch { /* Buchung bleibt unberührt */ }
+    }
 
     const r = await fetch(`${GRAPH}/${PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
       method: 'POST',
