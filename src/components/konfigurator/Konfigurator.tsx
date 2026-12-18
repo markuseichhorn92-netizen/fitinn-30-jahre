@@ -7,7 +7,7 @@ import { herkunftNotiz } from '@/lib/klickIds';
 import { hasConsent } from '@/lib/consent';
 import {
   ZIELE, ERFAHRUNGEN, SCHWERPUNKTE, VORSCHLAG,
-  baueBausteine, trainerEmpfohlen, istErfahren, fokusBereinigen, type Auswahl,
+  baueBausteine, trainerEmpfohlen, istErfahren, fokusBereinigen, NUR_MIT_TRAINER, type Auswahl,
 } from './plan';
 import './konfigurator.css';
 
@@ -88,7 +88,7 @@ export default function Konfigurator(props: Props) {
   const [slotState, setSlotState] = useState<'loading' | 'ok' | 'empty' | 'error'>('loading');
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
-  const [f, setF] = useState({ vorname: '', nachname: '', email: '', dob: '', zip: '', consent: false, marketing: false, hint: '', hintOk: false });
+  const [f, setF] = useState({ vorname: '', nachname: '', email: '', dob: '', zip: '', consent: false, marketing: false, hint: '', hintOk: false, bio: false });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -122,9 +122,10 @@ export default function Konfigurator(props: Props) {
 
   const erfahrung = regelmaessig ? 'regelmaessig' : '';
   const erfahren = istErfahren(erfahrung, ziel);
-  const fokus = useMemo(() => fokusBereinigen(VORSCHLAG[ziel] || [], erfahrung, ziel), [ziel, erfahrung]);
-  const auswahl: Auswahl = { ziel, erfahrung, zeit: '', fokus };
-  const bausteine = useMemo(() => baueBausteine(auswahl), [ziel, erfahrung, fokus]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ohne Trainer keine Biostrength/Biocircuit-Empfehlung (die gibt es nur mit Trainer, A-0411)
+  const fokus = useMemo(() => fokusBereinigen(VORSCHLAG[ziel] || [], erfahrung, ziel).filter((k) => trainer || !NUR_MIT_TRAINER.includes(k)), [ziel, erfahrung, trainer]);
+  const auswahl: Auswahl = { ziel, erfahrung, zeit: '', fokus, trainer };
+  const bausteine = useMemo(() => baueBausteine(auswahl), [ziel, erfahrung, fokus, trainer]); // eslint-disable-line react-hooks/exhaustive-deps
   const idx = STEPS.indexOf(step);
   const zielLabel = ZIELE.find((z) => z.key === ziel)?.label;
   const erfLabel = ERFAHRUNGEN.find((z) => z.key === erfahrung)?.label;
@@ -147,6 +148,7 @@ export default function Konfigurator(props: Props) {
   if (!dobIso) err.dob = 'Bitte als TT.MM.JJJJ eintragen, z. B. 14.03.1985.';
   else if (!ageOk(dobIso)) err.dob = 'Das Probetraining ist ab 18 Jahren. Wir freuen uns, wenn du volljährig bist.';
   if (!/^\d{5}$/.test(f.zip.trim())) err.zip = 'Bitte die 5-stellige PLZ eintragen.';
+  if (!trainer && !f.bio) err.bio = 'Bitte bestätige den Hinweis oder wähle „Doch mit Trainer“.';
   if (!f.consent) err.consent = 'Bitte bestätige den Datenschutzhinweis, damit wir den Termin buchen dürfen.';
   const formValid = Object.keys(err).length === 0 && (!f.hint.trim() || f.hintOk);
   const touch = (k: string) => setTouched((t) => ({ ...t, [k]: true }));
@@ -157,9 +159,9 @@ export default function Konfigurator(props: Props) {
   const stepRef = useRef<Step>(step);
   stepRef.current = step;
   useEffect(() => { funnel('from_kf', motivAusUrl('c')); }, []);
-  useEffect(() => { for (const k of ['vorname', 'nachname', 'email', 'dob', 'zip', 'consent']) if (show(k)) funnel('kf_err', k); });
+  useEffect(() => { for (const k of ['vorname', 'nachname', 'email', 'dob', 'zip', 'bio', 'consent']) if (show(k)) funnel('kf_err', k); });
   useEffect(() => {
-    const onFocus = (e: FocusEvent) => { const m = /^kf-(vorname|nachname|email|dob|zip|consent)$/.exec((e.target as HTMLElement | null)?.id || ''); if (m) letztesFeld.current = m[1]; };
+    const onFocus = (e: FocusEvent) => { const m = /^kf-(vorname|nachname|email|dob|zip|bio|consent)$/.exec((e.target as HTMLElement | null)?.id || ''); if (m) letztesFeld.current = m[1]; };
     const root = rootRef.current;
     root?.addEventListener('focusin', onFocus);
     const raus = () => {
@@ -182,10 +184,10 @@ export default function Konfigurator(props: Props) {
 
   const submit = async () => {
     setTouched({ _all: true });
-    if (!formValid || !slot || !dobIso) return;
+    if (!formValid || !slot || !dobIso) { if (err.bio) document.getElementById('kf-bio')?.focus(); return; }
     const note = [
       noteSource, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
-      `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
+      `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
     ].filter(Boolean).join(' · ');
     setSending(true); setFailed(false); funnel('submit', source);
     try {
@@ -294,6 +296,15 @@ export default function Konfigurator(props: Props) {
                 <div className="kf-seg" role="group" aria-label="Begleitung beim Probetraining">
                   <button type="button" aria-pressed={trainer} className={trainer ? 'on' : ''} onClick={() => setTrainer(true)}>Mit Trainer (Standard)</button>
                   <button type="button" aria-pressed={!trainer} className={!trainer ? 'on' : ''} onClick={() => setTrainer(false)}>Ohne Trainer</button>
+                </div>
+              ) : null}
+              {erfahren && !trainer ? (
+                <div className={`kf-bio ${show('bio') ? 'bad' : ''}`}>
+                  <strong>Kurz noch wichtig zu unseren Bio-Geräten</strong>
+                  <p>Biostrength und Biocircuit nutzt du nur mit Trainer. Die Geräte sind computergesteuert und werden persönlich auf dich eingestellt. Mit Trainer machen wir das direkt beim Termin.</p>
+                  <label className="kf-check"><input id="kf-bio" type="checkbox" checked={f.bio} onChange={(e) => setF({ ...f, bio: e.target.checked })} onBlur={() => touch('bio')} aria-invalid={!!show('bio')} aria-describedby={show('bio') ? 'kf-bio-m' : undefined} /><span>Ich habe verstanden, dass ich die Biostrength- und Biocircuit-Geräte nur mit Trainer nutzen kann. Ohne Trainer trainiere ich an den übrigen Geräten.</span></label>
+                  {show('bio') ? <em id="kf-bio-m" className="kf-err" role="alert">{err.bio}</em> : null}
+                  <button type="button" className="kf-ghost kf-biobtn" onClick={() => setTrainer(true)}>Doch mit Trainer</button>
                 </div>
               ) : null}
             </fieldset>

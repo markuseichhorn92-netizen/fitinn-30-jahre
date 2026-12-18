@@ -37,6 +37,8 @@ export const SCHWERPUNKTE: Option[] = [
 
 // Freihanteln/Powerbereich und Probetraining ohne Trainer nur für Erfahrene (Einsteiger und Wiedereinsteiger nie)
 export const NUR_ERFAHRENE = ['frei'];
+// Biostrength und Biocircuit nur mit Trainer (computergesteuert, werden persönlich eingestellt) → bei „ohne Trainer“ nicht im Plan (A-0411)
+export const NUR_MIT_TRAINER = ['biostrength', 'biocircuit'];
 
 export function istErfahren(erfahrung: string, ziel = ''): boolean {
   if (ziel === 'wiedereinstieg') return false;
@@ -74,14 +76,16 @@ const BAUSTEIN: Record<string, { titel: string; text: string }> = {
   start: { titel: 'Dein Startplan', text: 'Am Ende weißt du, womit du nächste Woche loslegst.' },
 };
 
-export type Auswahl = { ziel: string; erfahrung: string; zeit: string; fokus: string[] };
+export type Auswahl = { ziel: string; erfahrung: string; zeit: string; fokus: string[]; trainer?: boolean };
 export type PlanItem = { key: string; titel: string; text: string };
 
 export function baueBausteine(a: Auswahl): PlanItem[] {
   const keys: string[] = [];
   const neu = a.erfahrung === 'neu' || a.erfahrung === 'pause' || a.ziel === 'wiedereinstieg';
   if (neu) keys.push('einweisung');
-  fokusBereinigen(a.fokus, a.erfahrung, a.ziel).forEach((k) => { if (!keys.includes(k)) keys.push(k); });
+  fokusBereinigen(a.fokus, a.erfahrung, a.ziel)
+    .filter((k) => a.trainer !== false || !NUR_MIT_TRAINER.includes(k))
+    .forEach((k) => { if (!keys.includes(k)) keys.push(k); });
   if (keys.length < 3) keys.push('start');
   return keys.slice(0, 4).map((k) => ({ key: k, ...BAUSTEIN[k] }));
 }
