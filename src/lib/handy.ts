@@ -3,7 +3,10 @@
 // Ausland mit +/00: Luxemburg, Frankreich, Belgien, Niederlande nur Mobil-Vorwahlen, sonst 8–15 Ziffern.
 // Gleiche Regeln in /docker/lena-webchat/probetraining.mjs (handyPruefen) – bei Änderungen beide anpassen.
 
-export type HandyErgebnis = { ok: true; nummer: string; e164: string } | { ok: false; fehler: string };
+// Ein Typ ohne Union, weil das Projekt ohne strictNullChecks baut (keine Einengung über ok).
+export type HandyErgebnis = { ok: boolean; nummer: string; e164: string; fehler: string };
+const nein = (fehler: string): HandyErgebnis => ({ ok: false, nummer: '', e164: '', fehler });
+const ja = (nummer: string, e164: string): HandyErgebnis => ({ ok: true, nummer, e164, fehler: '' });
 
 const MOBIL_AUSLAND: Record<string, RegExp> = {
   '352': /^6\d{8}$/, // Luxemburg 6xx xxx xxx
@@ -18,8 +21,8 @@ export const HANDY_FORMAT = 'Diese Nummer stimmt so noch nicht ganz. Bitte so ei
 
 export function handyPruefen(roh: string): HandyErgebnis {
   const s = String(roh || '').trim();
-  if (!s) return { ok: false, fehler: HANDY_LEER };
-  if (/[^\d\s+()\/.-]/.test(s)) return { ok: false, fehler: HANDY_FORMAT };
+  if (!s) return nein(HANDY_LEER);
+  if (/[^\d\s+()\/.-]/.test(s)) return nein(HANDY_FORMAT);
   let d = s.replace(/\D/g, '');
   const international = s.startsWith('+') || d.startsWith('00');
   if (d.startsWith('00')) d = d.slice(2);
@@ -30,16 +33,16 @@ export function handyPruefen(roh: string): HandyErgebnis {
       const land = Object.keys(MOBIL_AUSLAND).find((k) => d.startsWith(k));
       if (land) {
         const rest = d.slice(land.length).replace(/^0/, '');
-        if (!MOBIL_AUSLAND[land].test(rest)) return { ok: false, fehler: /^\d{6,12}$/.test(rest) ? HANDY_FESTNETZ : HANDY_FORMAT };
-        return { ok: true, nummer: `+${land}${rest}`, e164: `+${land}${rest}` };
+        if (!MOBIL_AUSLAND[land].test(rest)) return nein(/^\d{6,12}$/.test(rest) ? HANDY_FESTNETZ : HANDY_FORMAT);
+        return ja(`+${land}${rest}`, `+${land}${rest}`);
       }
-      if (d.length < 8 || d.length > 15) return { ok: false, fehler: HANDY_FORMAT };
-      return { ok: true, nummer: `+${d}`, e164: `+${d}` };
+      if (d.length < 8 || d.length > 15) return nein(HANDY_FORMAT);
+      return ja(`+${d}`, `+${d}`);
     }
   } else if (d.startsWith('0')) national = d.slice(1);
   else if (/^1[567]/.test(d)) national = d; // führende 0 vergessen
-  else return { ok: false, fehler: HANDY_FORMAT };
-  if (!/^1[567]/.test(national)) return { ok: false, fehler: national.length >= 6 ? HANDY_FESTNETZ : HANDY_FORMAT };
-  if (national.length < 10 || national.length > 11) return { ok: false, fehler: HANDY_FORMAT };
-  return { ok: true, nummer: `0${national}`, e164: `+49${national}` };
+  else return nein(HANDY_FORMAT);
+  if (!/^1[567]/.test(national)) return nein(national.length >= 6 ? HANDY_FESTNETZ : HANDY_FORMAT);
+  if (national.length < 10 || national.length > 11) return nein(HANDY_FORMAT);
+  return ja(`0${national}`, `+49${national}`);
 }
