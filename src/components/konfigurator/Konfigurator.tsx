@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { funnel } from '@/lib/funnel';
+import { mess } from '@/lib/messung';
 import { motivAusUrl } from '@/lib/absprung';
 import * as interest from '@/lib/interest';
 import { herkunftNotiz } from '@/lib/klickIds';
@@ -208,6 +209,7 @@ export default function Konfigurator(props: Props) {
       if (!dryRun) {
         interest.reportBooking('success', source, { email: f.email, firstname: f.vorname, lastname: f.nachname, zip: f.zip });
         abgeschlossen.current = true; funnel('from_ok', motivAusUrl('c'));
+        mess('Probetraining gebucht', { weg: 'konfigurator', quelle: source, trainer: trainer ? 'mit' : 'ohne' }); // A-0451, keine Personendaten
         window.dispatchEvent(new CustomEvent('fi:booked', { detail: { startDateTime: slot.startDateTime, source } }));
       } else funnel('ok', source);
       try {

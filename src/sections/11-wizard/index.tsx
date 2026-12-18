@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as interest from '@/lib/interest';
 import { crm } from '@/lib/onepage-kit';
 import { funnel } from '@/lib/funnel';
+import { mess } from '@/lib/messung';
 import styles from './styles.module.css';
 
 // Vollbild-Buchungsstrecke für das Probetraining. Öffnen per window-Event:
@@ -213,6 +214,7 @@ export default function Wizard(props: any) {
           privacyConfiguration: { email: form.marketing, phone: form.marketing, letter: false, textMessage: form.marketing, mySportsMessage: false } } }) });
       if (!r.ok) throw new Error(String(r.status));
       interest.reportBooking('success', source, { email: form.email, phone: form.phone, firstname: form.firstname, lastname: form.lastname, zip: form.zip });
+      mess('Probetraining gebucht', { weg: 'formular', quelle: source, trainer: trainer ? 'mit' : 'ohne' }); // A-0451, keine Personendaten
       if (crmFormId) { try { crm.submitForm({ formId: String(crmFormId), data: { name: { firstName: form.firstname.trim(), lastName: form.lastname.trim() }, email: form.email.trim(), phone: form.phone.trim(), termin: fmtFull(slot.startDateTime), trainer: trainer ? 'Mit Trainer' : 'Ohne Trainer', note: [goal?.label, exp?.label].filter(Boolean).join(' / '), marketing: form.marketing, quelle: source } }).catch(() => {}); } catch { /* optional */ } }
       window.dispatchEvent(new CustomEvent('fi:booked', { detail: { startDateTime: slot.startDateTime, source } }));
       // Bestätigungsseite: Daten nur im sessionStorage (nie in der URL), keine Gesundheitsangaben

@@ -208,7 +208,7 @@ export default function Hero({
             <span className={styles.stickyMain}>{String(stickyLabel).split(' · ')[0]}</span>
             {String(stickyLabel).includes(' · ') ? <span className={styles.stickySub}>{String(stickyLabel).split(' · ').slice(1).join(' · ')}</span> : null}
           </a>
-          <button type="button" className={styles.stickyPhone} aria-label={stickyChatLabel} tabIndex={stickyOn ? 0 : -1} onClick={() => window.dispatchEvent(new CustomEvent('finn:open'))}>
+          <button data-fi-event="Lena-Chat" type="button" className={styles.stickyPhone} aria-label={stickyChatLabel} tabIndex={stickyOn ? 0 : -1} onClick={() => window.dispatchEvent(new CustomEvent('finn:open'))}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" /><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /></svg>
             <span className={styles.stickyDot} aria-hidden="true" />
           </button>

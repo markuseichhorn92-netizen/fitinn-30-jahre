@@ -36,6 +36,12 @@ export const viewport: Viewport = { themeColor: '#05090B', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de" className={`${inter.variable} ${grotesk.variable} ${barlow.variable}`}>
+      <head>
+        {/* A-0451: Besucher-Messung (Umami, cookielos, ohne Speicher im Browser) – daher ohne Einwilligungs-Sperre.
+            /_m/ beantwortet Traefik auf dem VPS (gemeinsamer Lader /docker/umami/tor/m.js); im Dev 404, schadet nicht.
+            Eigene Ereignisse über src/lib/messung.ts. Rückweg: diese Zeile entfernen. */}
+        <script defer src="/_m/m.js" data-website-id="55757dc5-6a4f-437e-81d8-e1de11c00820" />
+      </head>
       <body>
         {children}
         <FunnelView />

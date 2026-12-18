@@ -1,3 +1,5 @@
+import { messTrichter } from './messung';
+
 // Anonymer Trichter-Zähler (ohne Einwilligung gedacht – vor Livegang mit Datenschutz abstimmen):
 // nur Schrittname + Seitenpfad + Einstieg (z. B. „hero"). Keine Kennung, nichts im Browser gespeichert,
 // kein Cookie, keine Personendaten. Jeder Schritt zählt je Seitenaufruf höchstens einmal.
@@ -9,6 +11,7 @@ export function funnel(step: string, src = '') {
   const key = `${step}|${src}`;
   if (sent.has(key)) return;
   sent.add(key);
+  messTrichter(step, String(src)); // A-0451: zusätzlich an Umami (cookielos)
   try {
     const body = JSON.stringify({ step, page: window.location.pathname, src: String(src).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) });
     if (navigator.sendBeacon) navigator.sendBeacon('/api/f', new Blob([body], { type: 'application/json' }));

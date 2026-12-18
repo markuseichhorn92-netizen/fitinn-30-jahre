@@ -214,7 +214,7 @@ export function KompaktFragen({ fragen, id }: { fragen: any; id: string }) {
             </details>
           ))}
         </div>
-        <button type="button" className={styles.lena} onClick={() => window.dispatchEvent(new CustomEvent('finn:open'))}>{fragen.lenaLabel}</button>
+        <button data-fi-event="Lena-Chat" type="button" className={styles.lena} onClick={() => window.dispatchEvent(new CustomEvent('finn:open'))}>{fragen.lenaLabel}</button>
         <BookButton source="schluss" label={fragen.cta} className={styles.cta} />
         <p className={styles.micro}>{fragen.note}</p>
       </div>

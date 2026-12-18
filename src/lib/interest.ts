@@ -1,6 +1,5 @@
 // Interessenprofil eines Besuchs – lebt nur im Speicher des Browsers (kein Cookie, keine Speicherung).
 // Abschnitte und Aktionen erhöhen Punkte je Thema; daraus wird der passende Hinweis gewählt.
-import { track } from '@vercel/analytics';
 import { hasConsent } from './consent';
 import { metaLead } from './metaPixel';
 import { newEventId, sendLeadToCapi, type LeadContact } from './metaCapi';
@@ -22,7 +21,6 @@ const SECTION_TOPIC: Record<string, Exclude<Topic, 'default'> | null> = {
 
 function send(name: string, data: Record<string, string | number>) {
   if (!hasConsent('stats')) return; // nur mit Einwilligung
-  try { track(name, data); } catch { /* Analytics optional */ }
   try {
     const body = JSON.stringify({ name, data, t: Date.now() });
     if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));

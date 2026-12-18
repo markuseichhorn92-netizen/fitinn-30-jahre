@@ -1,13 +1,12 @@
 'use client';
 // Cookie-/Einwilligungs-Banner. "Alle akzeptieren" und "Nur notwendige" gleichwertig (DSK-Leitlinie).
-// Analytics + Speed Insights und der Meta Pixel werden erst nach Einwilligung geladen.
+// Der Meta Pixel (und Google-Tag) werden erst nach Einwilligung geladen. Vercel Analytics/Speed Insights entfernt (A-0451):
+// seit dem VPS-Umzug (A-0401) gab es dort nur leere Platzhalter; Besucher-Messung jetzt cookielos über Umami (src/lib/messung.ts).
 // passive (Seiten ohne Banner: /start, /app, /rezepte): öffnet sich nie von selbst, nur über „Cookie-Einstellungen“ (Widerruf überall möglich).
 // Texte geändert? BANNER_VERSION in src/lib/consent.ts hochsetzen (steht im Nachweis).
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
-import { readConsent, saveConsent, enforceNoTracking, CONSENT_EVENT, CONSENT_OPEN_EVENT } from '@/lib/consent';
+import { readConsent, saveConsent, enforceNoTracking, CONSENT_OPEN_EVENT } from '@/lib/consent';
 import { funnel } from '@/lib/funnel';
 import styles from './ConsentBanner.module.css';
 
@@ -20,17 +19,14 @@ export default function ConsentBanner({ passive = false }: { passive?: boolean }
   const [stats, setStats] = useState(false);
   const [media, setMedia] = useState(false);
   const [marketing, setMarketing] = useState(false);
-  const [statsOn, setStatsOn] = useState(false);
 
   useEffect(() => {
     const c = readConsent();
     enforceNoTracking();
-    if (c) { setStats(c.stats); setMedia(c.media); setMarketing(!!c.marketing); setStatsOn(c.stats && !passive); } else if (!passive) { setOpen(true); funnel('consent_shown'); }
-    const onChange = (e: any) => setStatsOn(!passive && !!(e.detail && e.detail.stats));
+    if (c) { setStats(c.stats); setMedia(c.media); setMarketing(!!c.marketing); } else if (!passive) { setOpen(true); funnel('consent_shown'); }
     const onOpen = () => { const cur = readConsent(); setStats(!!cur?.stats); setMedia(!!cur?.media); setMarketing(!!cur?.marketing); setDetails(true); setOpen(true); };
-    window.addEventListener(CONSENT_EVENT, onChange);
     window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
-    return () => { window.removeEventListener(CONSENT_EVENT, onChange); window.removeEventListener(CONSENT_OPEN_EVENT, onOpen); };
+    return () => { window.removeEventListener(CONSENT_OPEN_EVENT, onOpen); };
   }, [passive]);
 
   // Solange der Banner offen ist: Chat-Pille, Begrüßungsblase und feste Buchungsleisten ausblenden (lagen mit höherem z-index darüber),
@@ -74,7 +70,6 @@ export default function ConsentBanner({ passive = false }: { passive?: boolean }
 
   return (
     <>
-      {statsOn ? <><Analytics /><SpeedInsights /></> : null}
       {open ? createPortal(
         <div ref={wrapRef} className={`${styles.wrap} ${iab ? styles.iab : ''}`} role="dialog" aria-modal="false" aria-labelledby="fi-consent-title">
           <div className={`${styles.box} ${details ? styles.boxOpen : ''}`}>
