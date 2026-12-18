@@ -174,3 +174,11 @@
 .kf-wa { margin: 14px auto 0; max-width: 420px; text-align: left; padding: 14px 16px; border: 1px solid var(--kf-line, rgba(0,0,0,.12)); border-radius: 14px; }
 .kf-wa strong { display: block; margin-bottom: 4px; }
 .kf-wa p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+
+/* A-0411 Bio-Hinweis bei „ohne Trainer“ */
+.kf-bio { margin-top: 12px; padding: 14px 16px; border-radius: 16px; background: var(--eis); border: 1.5px solid transparent; text-align: left; }
+.kf-bio.bad { border-color: #F4C7C3; background: #FFF1F0; }
+.kf-bio strong { display: block; font-size: 15px; color: var(--ink); }
+.kf-bio p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--grey); }
+.kf-bio .kf-check { margin-top: 10px; }
+.kf-biobtn { margin-top: 12px; width: 100%; min-height: 48px; font-size: 15px; cursor: pointer; }
