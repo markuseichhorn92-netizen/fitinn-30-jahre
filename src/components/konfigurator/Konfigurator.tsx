@@ -5,6 +5,7 @@ import { motivAusUrl } from '@/lib/absprung';
 import * as interest from '@/lib/interest';
 import { herkunftNotiz } from '@/lib/klickIds';
 import { hasConsent } from '@/lib/consent';
+import { handyPruefen } from '@/lib/handy';
 import {
   ZIELE, ERFAHRUNGEN, SCHWERPUNKTE, VORSCHLAG,
   baueBausteine, trainerEmpfohlen, istErfahren, fokusBereinigen, NUR_MIT_TRAINER, type Auswahl,
@@ -14,6 +15,8 @@ import './konfigurator.css';
 // Probetraining-Konfigurator (kurz): Termin → Daten → Fertig. Ziel und Erfahrung sind optional im Daten-Schritt (nur für die Vorbereitung des Trainers).
 // Slots live aus Magicline (GET /trialsession), Buchung über POST /trialsession/book (wie der bisherige Wizard).
 // Mit dryRun wird nichts gebucht (nur für Vorschauen). Meta-Lead und Analytics nur nach Einwilligung (interest.reportBooking).
+// A-0444: Handynummer ist Pflicht (für die WhatsApp-Terminbestätigung) und geht als leadCustomer.phone an Magicline wie bei der Hauptseite;
+// lehnt Magicline die Buchung mit Nummer ab, einmal ohne Nummer nochmal (Nummer steht dann in der Notiz).
 // Lena-Weitergabe: gleicher sessionStorage-Schlüssel wie der bisherige Wizard (fi_booking), damit /bestaetigung greift.
 
 type Slot = { startDateTime: string; endDateTime?: string };
@@ -88,7 +91,7 @@ export default function Konfigurator(props: Props) {
   const [slotState, setSlotState] = useState<'loading' | 'ok' | 'empty' | 'error'>('loading');
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
-  const [f, setF] = useState({ vorname: '', nachname: '', email: '', dob: '', zip: '', consent: false, marketing: false, hint: '', hintOk: false, bio: false });
+  const [f, setF] = useState({ vorname: '', nachname: '', email: '', handy: '', dob: '', zip: '', consent: false, marketing: false, hint: '', hintOk: false, bio: false });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -139,12 +142,14 @@ export default function Konfigurator(props: Props) {
   const next = () => go(STEPS[Math.min(idx + 1, STEPS.length - 1)]);
   const back = () => go(STEPS[Math.max(idx - 1, 0)]);
 
-  // Validierung: nur Magicline-Pflicht (Name, E-Mail, Geburtsdatum ab 18, PLZ)
+  // Validierung: Magicline-Pflicht (Name, E-Mail, Geburtsdatum ab 18, PLZ) + Handynummer (A-0444)
   const dobIso = dobToIso(f.dob);
+  const handy = handyPruefen(f.handy);
   const err: Record<string, string> = {};
   if (f.vorname.trim().length < 2) err.vorname = 'Bitte deinen Vornamen eintragen.';
   if (f.nachname.trim().length < 2) err.nachname = 'Bitte deinen Nachnamen eintragen.';
   if (!EMAIL.test(f.email.trim())) err.email = 'Bitte eine gültige E-Mail eintragen, dort kommt deine Bestätigung an.';
+  if (!handy.ok) err.handy = handy.fehler;
   if (!dobIso) err.dob = 'Bitte als TT.MM.JJJJ eintragen, z. B. 14.03.1985.';
   else if (!ageOk(dobIso)) err.dob = 'Das Probetraining ist ab 18 Jahren. Wir freuen uns, wenn du volljährig bist.';
   if (!/^\d{5}$/.test(f.zip.trim())) err.zip = 'Bitte die 5-stellige PLZ eintragen.';
@@ -159,9 +164,9 @@ export default function Konfigurator(props: Props) {
   const stepRef = useRef<Step>(step);
   stepRef.current = step;
   useEffect(() => { funnel('from_kf', motivAusUrl('c')); }, []);
-  useEffect(() => { for (const k of ['vorname', 'nachname', 'email', 'dob', 'zip', 'bio', 'consent']) if (show(k)) funnel('kf_err', k); });
+  useEffect(() => { for (const k of ['vorname', 'nachname', 'email', 'handy', 'dob', 'zip', 'bio', 'consent']) if (show(k)) funnel('kf_err', k); });
   useEffect(() => {
-    const onFocus = (e: FocusEvent) => { const m = /^kf-(vorname|nachname|email|dob|zip|bio|consent)$/.exec((e.target as HTMLElement | null)?.id || ''); if (m) letztesFeld.current = m[1]; };
+    const onFocus = (e: FocusEvent) => { const m = /^kf-(vorname|nachname|email|handy|dob|zip|bio|consent)$/.exec((e.target as HTMLElement | null)?.id || ''); if (m) letztesFeld.current = m[1]; };
     const root = rootRef.current;
     root?.addEventListener('focusin', onFocus);
     const raus = () => {
@@ -184,18 +189,20 @@ export default function Konfigurator(props: Props) {
 
   const submit = async () => {
     setTouched({ _all: true });
-    if (!formValid || !slot || !dobIso) { if (err.bio) document.getElementById('kf-bio')?.focus(); return; }
+    if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); return; }
     const note = [
-      noteSource, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
+      noteSource, `Handy: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
       `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
     ].filter(Boolean).join(' · ');
     setSending(true); setFailed(false); funnel('submit', source);
     try {
       if (!dryRun) {
-        const r = await fetch(`${apiBaseUrl}/trialsession/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        const buchen = (mitNummer: boolean) => fetch(`${apiBaseUrl}/trialsession/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           studioId: Number(studioId), startDateTime: slot.startDateTime, trainerRequired: trainer, note,
-          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), dateOfBirth: dobIso, address: { zip: f.zip.trim(), country: 'DE' },
+          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, address: { zip: f.zip.trim(), country: 'DE' },
             privacyConfiguration: { email: f.marketing, phone: f.marketing, letter: false, textMessage: f.marketing, mySportsMessage: false } } }) });
+        let r = await buchen(true);
+        if (r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
         if (!r.ok) throw new Error(String(r.status));
       } else { await new Promise((res) => setTimeout(res, 700)); }
       if (!dryRun) {
@@ -277,11 +284,12 @@ export default function Konfigurator(props: Props) {
 
         {step === 'daten' && slot ? (
           <>
-            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. Nur diese 5 Angaben brauchen wir für die Buchung.</p>
+            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. Nur diese 6 Angaben brauchen wir für die Buchung.</p>
             <div className="kf-fields">
               <Feld id="vorname" label="Vorname" fehler={show('vorname')} input={{ type: 'text', autoComplete: 'given-name', enterKeyHint: 'next', value: f.vorname, onChange: (e) => setF({ ...f, vorname: e.target.value }), onBlur: () => touch('vorname') }} />
               <Feld id="nachname" label="Nachname" fehler={show('nachname')} input={{ type: 'text', autoComplete: 'family-name', enterKeyHint: 'next', value: f.nachname, onChange: (e) => setF({ ...f, nachname: e.target.value }), onBlur: () => touch('nachname') }} />
               <Feld id="email" label="E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'next', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => touch('email') }} />
+              <Feld id="handy" label="Handynummer" wide fehler={show('handy')} hinweis="Für deine Terminbestätigung per WhatsApp." input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => touch('handy') }} />
               <Feld id="dob" label="Geburtsdatum" fehler={show('dob')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'bday', placeholder: 'TT.MM.JJJJ', maxLength: 10, enterKeyHint: 'next', value: f.dob, onChange: (e) => setF({ ...f, dob: autoDots(e.target.value) }), onBlur: () => touch('dob') }} />
               <Feld id="zip" label="PLZ" fehler={show('zip')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'postal-code', maxLength: 5, enterKeyHint: 'done', value: f.zip, onChange: (e) => setF({ ...f, zip: e.target.value.replace(/\D/g, '') }), onBlur: () => touch('zip') }} />
             </div>

@@ -112,7 +112,7 @@ export function starteAbsprungMessung(): () => void {
 
 // Serverseitige Prüfung für /api/f: nur feste Kombinationen aus Schritt, Seite und Kurzbezeichnung werden gezählt.
 const KF_SCHRITTE = ['ziel', 'erfahrung', 'zeit', 'fokus', 'plan', 'termin', 'daten'];
-const KF_FELDER = ['vorname', 'nachname', 'email', 'dob', 'zip', 'consent'];
+const KF_FELDER = ['vorname', 'nachname', 'email', 'handy', 'dob', 'zip', 'consent'];
 const BW = '/black-week';
 const KF = '/konfigurator';
 const REGELN: Record<string, { page: string; src: (s: string) => boolean }> = {
@@ -129,6 +129,7 @@ const REGELN: Record<string, { page: string; src: (s: string) => boolean }> = {
   faq: { page: BW, src: (s) => /^q([0-9]|1[0-5])$/.test(s) },
   kf_exit: { page: KF, src: (s) => KF_SCHRITTE.includes(s) || KF_FELDER.some((f) => s === `daten-${f}`) },
   kf_err: { page: KF, src: (s) => KF_FELDER.includes(s) },
+  kf_ohne_nummer: { page: KF, src: (s) => /^4\d\d$/.test(s) }, // A-0444: Magicline lehnte Buchung mit Handynummer ab (HTTP-Status)
 };
 export const ABSPRUNG_SCHRITTE = Object.keys(REGELN);
 export function absprungErlaubt(step: string, page: string, src: string): boolean {
