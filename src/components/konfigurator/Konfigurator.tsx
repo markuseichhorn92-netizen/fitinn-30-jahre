@@ -16,8 +16,8 @@ import './konfigurator.css';
 // Probetraining-Konfigurator (kurz): Termin → Daten → Fertig. Ziel und Erfahrung sind optional im Daten-Schritt (nur für die Vorbereitung des Trainers).
 // Slots live aus Magicline (GET /trialsession), Buchung über POST /trialsession/book (wie der bisherige Wizard).
 // Mit dryRun wird nichts gebucht (nur für Vorschauen). Meta-Lead und Analytics nur nach Einwilligung (interest.reportBooking).
-// A-0444: Handynummer ist Pflicht (für die WhatsApp-Terminbestätigung) und geht als leadCustomer.phone an Magicline wie bei der Hauptseite;
-// lehnt Magicline die Buchung mit Nummer ab, einmal ohne Nummer nochmal (Nummer steht dann in der Notiz).
+// A-0444/A-0477: Telefon ist freiwillig (Festnetz erlaubt, E-Mail bleibt Pflicht). Eine Nummer geht als leadCustomer.phone an Magicline
+// wie bei der Hauptseite (Handy → WhatsApp-Bestätigung); lehnt Magicline die Buchung mit Nummer ab, einmal ohne Nummer nochmal (Nummer steht dann in der Notiz).
 // Lena-Weitergabe: gleicher sessionStorage-Schlüssel wie der bisherige Wizard (fi_booking), damit /bestaetigung greift.
 
 type Slot = { startDateTime: string; endDateTime?: string };
@@ -143,7 +143,7 @@ export default function Konfigurator(props: Props) {
   const next = () => go(STEPS[Math.min(idx + 1, STEPS.length - 1)]);
   const back = () => go(STEPS[Math.max(idx - 1, 0)]);
 
-  // Validierung: Magicline-Pflicht (Name, E-Mail, Geburtsdatum ab 18, PLZ) + Handynummer (A-0444)
+  // Validierung: Magicline-Pflicht (Name, E-Mail, Geburtsdatum ab 18, PLZ); Telefon freiwillig, aber wenn eingetragen, dann gültig (A-0477)
   const dobIso = dobToIso(f.dob);
   const handy = handyPruefen(f.handy);
   const err: Record<string, string> = {};
@@ -192,18 +192,18 @@ export default function Konfigurator(props: Props) {
     setTouched({ _all: true });
     if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); return; }
     const note = [
-      noteSource, `Handy: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
+      noteSource, handy.leer ? 'Kein Telefon angegeben' : `${handy.mobil ? 'Handy' : 'Telefon (Festnetz)'}: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
       `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
     ].filter(Boolean).join(' · ');
-    setSending(true); setFailed(false); funnel('submit', source);
+    setSending(true); setFailed(false); funnel('submit', source); funnel('kf_tel', handy.leer ? 'leer' : handy.mobil ? 'mobil' : 'festnetz');
     try {
       if (!dryRun) {
         const buchen = (mitNummer: boolean) => fetch(`${apiBaseUrl}/trialsession/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           studioId: Number(studioId), startDateTime: slot.startDateTime, trainerRequired: trainer, note,
-          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, address: { zip: f.zip.trim(), country: 'DE' },
+          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer && !handy.leer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, address: { zip: f.zip.trim(), country: 'DE' },
             privacyConfiguration: { email: f.marketing, phone: f.marketing, letter: false, textMessage: f.marketing, mySportsMessage: false } } }) });
         let r = await buchen(true);
-        if (r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
+        if (!handy.leer && r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
         if (!r.ok) throw new Error(String(r.status));
       } else { await new Promise((res) => setTimeout(res, 700)); }
       if (!dryRun) {
@@ -286,12 +286,12 @@ export default function Konfigurator(props: Props) {
 
         {step === 'daten' && slot ? (
           <>
-            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. Nur diese 6 Angaben brauchen wir für die Buchung.</p>
+            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. Nur diese 5 Angaben brauchen wir für die Buchung, Telefon ist freiwillig.</p>
             <div className="kf-fields">
               <Feld id="vorname" label="Vorname" fehler={show('vorname')} input={{ type: 'text', autoComplete: 'given-name', enterKeyHint: 'next', value: f.vorname, onChange: (e) => setF({ ...f, vorname: e.target.value }), onBlur: () => touch('vorname') }} />
               <Feld id="nachname" label="Nachname" fehler={show('nachname')} input={{ type: 'text', autoComplete: 'family-name', enterKeyHint: 'next', value: f.nachname, onChange: (e) => setF({ ...f, nachname: e.target.value }), onBlur: () => touch('nachname') }} />
               <Feld id="email" label="E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'next', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => touch('email') }} />
-              <Feld id="handy" label="Handynummer" wide fehler={show('handy')} hinweis="Für deine Terminbestätigung per WhatsApp." input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => touch('handy') }} />
+              <Feld id="handy" label="Telefon (freiwillig)" wide fehler={show('handy')} hinweis="Mit Handynummer kommt die Bestätigung auch per WhatsApp. Festnetz geht auch – oder einfach leer lassen." input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => touch('handy') }} />
               <Feld id="dob" label="Geburtsdatum" fehler={show('dob')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'bday', placeholder: 'TT.MM.JJJJ', maxLength: 10, enterKeyHint: 'next', value: f.dob, onChange: (e) => setF({ ...f, dob: autoDots(e.target.value) }), onBlur: () => touch('dob') }} />
               <Feld id="zip" label="PLZ" fehler={show('zip')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'postal-code', maxLength: 5, enterKeyHint: 'done', value: f.zip, onChange: (e) => setF({ ...f, zip: e.target.value.replace(/\D/g, '') }), onBlur: () => touch('zip') }} />
             </div>

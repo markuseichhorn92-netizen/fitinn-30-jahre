@@ -130,6 +130,7 @@ const REGELN: Record<string, { page: string; src: (s: string) => boolean }> = {
   kf_exit: { page: KF, src: (s) => KF_SCHRITTE.includes(s) || KF_FELDER.some((f) => s === `daten-${f}`) },
   kf_err: { page: KF, src: (s) => KF_FELDER.includes(s) },
   kf_ohne_nummer: { page: KF, src: (s) => /^4\d\d$/.test(s) }, // A-0444: Magicline lehnte Buchung mit Handynummer ab (HTTP-Status)
+  kf_tel: { page: KF, src: (s) => s === 'mobil' || s === 'festnetz' || s === 'leer' }, // A-0477: welche Telefonangabe bei der Buchung (Telefon freiwillig)
 };
 export const ABSPRUNG_SCHRITTE = Object.keys(REGELN);
 export function absprungErlaubt(step: string, page: string, src: string): boolean {
