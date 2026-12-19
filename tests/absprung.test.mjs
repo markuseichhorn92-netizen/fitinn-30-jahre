@@ -39,13 +39,13 @@ test('Zeitbereiche', () => {
 test('Server-Allowlist: erlaubte Kombinationen', () => {
   const ok = [['from', '/black-week', 'studio'], ['from', '/black-week', 'direkt'], ['from_open', '/black-week', 'other'], ['from_kf', '/konfigurator', 'preis'],
     ['from_ok', '/konfigurator', 'silvester'], ['sec', '/black-week', 'preise'], ['exit', '/black-week', 'faq'], ['depth', '/black-week', 'd75'],
-    ['toggle', '/black-week', 't104'], ['faq', '/black-week', 'q6'], ['kf_exit', '/konfigurator', 'daten-email'], ['kf_exit', '/konfigurator', 'termin'], ['kf_err', '/konfigurator', 'zip'], ['kf_err', '/konfigurator', 'handy'], ['kf_exit', '/konfigurator', 'daten-handy'], ['kf_ohne_nummer', '/konfigurator', '400']];
+    ['toggle', '/black-week', 't104'], ['faq', '/black-week', 'q6'], ['kf_exit', '/konfigurator', 'daten-email'], ['kf_exit', '/konfigurator', 'termin'], ['kf_err', '/konfigurator', 'zip'], ['kf_err', '/konfigurator', 'handy'], ['kf_exit', '/konfigurator', 'daten-handy'], ['kf_ohne_nummer', '/konfigurator', '400'], ['kf_tel', '/konfigurator', 'mobil'], ['kf_tel', '/konfigurator', 'festnetz'], ['kf_tel', '/konfigurator', 'leer']];
   for (const [s, p, r] of ok) assert.ok(A.absprungErlaubt(s, p, r), `${s} ${p} ${r}`);
 });
 
 test('Server-Allowlist: alles andere wird abgelehnt (keine freien Texte, keine falsche Seite)', () => {
   const bad = [['from', '/black-week', 'max-mustermann'], ['from', '/konfigurator', 'studio'], ['sec', '/black-week', 'x'], ['sec', '/freunde', 'hero'], ['depth', '/black-week', 'd10'],
-    ['toggle', '/black-week', 't999'], ['faq', '/black-week', 'q16'], ['kf_exit', '/konfigurator', 'daten-passwort'], ['kf_err', '/konfigurator', 'hint'], ['kf_ohne_nummer', '/konfigurator', '500'], ['view', '/black-week', ''], ['exit', '/black-week', '']];
+    ['toggle', '/black-week', 't999'], ['faq', '/black-week', 'q16'], ['kf_exit', '/konfigurator', 'daten-passwort'], ['kf_err', '/konfigurator', 'hint'], ['kf_ohne_nummer', '/konfigurator', '500'], ['kf_tel', '/konfigurator', 'ja'], ['kf_tel', '/black-week', 'leer'], ['view', '/black-week', ''], ['exit', '/black-week', '']];
   for (const [s, p, r] of bad) assert.ok(!A.absprungErlaubt(s, p, r), `${s} ${p} ${r}`);
 });
 
