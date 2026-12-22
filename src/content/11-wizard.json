@@ -124,6 +124,10 @@
   "marketingText": "Fit-Inn Trier darf mich per Telefon, E-Mail oder WhatsApp über Angebote informieren (jederzeit widerrufbar).",
   "nachfassVariante": "A",
   "nachfassText": "Wenn ich mein Probetraining verpasse, darf mir Lena, die KI von Fit-Inn Trier, per WhatsApp schreiben und einen neuen Termin anbieten (höchstens zwei Nachrichten). Abmelden geht jederzeit mit „STOPP“.",
+  "kontaktText": {
+    "whatsapp": "Lena, die KI von Fit-Inn Trier, darf mir zu meinem Probetraining per WhatsApp schreiben: Bestätigung, Terminerinnerung und höchstens eine Nachricht, falls ich die Buchung nicht abschließe. Abmelden geht jederzeit mit „STOPP“.",
+    "email": "Lena, die KI von Fit-Inn Trier, darf mir zu meinem Probetraining per E-Mail schreiben: Bestätigung, Terminerinnerung und höchstens eine Nachricht, falls ich die Buchung nicht abschließe. Abmelden geht jederzeit über den Link in der E-Mail."
+  },
   "privacyLabel": "Datenschutz",
   "privacyHref": "https://fit-inn-trier.de/datenschutz-fit-inn-trier",
   "validationText": "Bitte fülle alle Felder aus und bestätige den Datenschutzhinweis. Das Probetraining ist ab 18 Jahren.",
