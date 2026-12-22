@@ -34,8 +34,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <header style={{ maxWidth: 720, margin: '0 auto', padding: '22px 16px 6px', fontFamily: `${outfit.style.fontFamily}, system-ui, sans-serif`, color: '#14252D' }}>
         <img src="/media/c/logo-petrol.png" alt="Fit-Inn Trier" width={112} height={34} style={{ height: 34, width: 'auto', display: 'block' }} />
         <h1 style={{ margin: '18px 0 8px', fontWeight: 800, fontSize: 'clamp(30px,8vw,46px)', lineHeight: 1.04, letterSpacing: '-.03em' }}>Buch dein Probetraining.</h1>
-        <p className="kf-intro-a" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Termin wählen, fünf Angaben, fertig. Kostenlos und unverbindlich.</p>
-        {anteil > 0 && !rueckkehr ? <p className="kf-intro-b" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Kontakt, Termin, ein paar Angaben, fertig. Kostenlos und unverbindlich.</p> : null}
+        <p className="kf-intro-a" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>{rueckkehr ? 'Termin wählen, kurz eintragen, fertig. Kostenlos und unverbindlich.' : 'Termin wählen, fünf Angaben, fertig. Kostenlos und unverbindlich.'}</p>
+        {anteil > 0 && !rueckkehr ? <p className="kf-intro-b" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Kurz eintragen, Termin wählen, fertig. Kostenlos und unverbindlich.</p> : null}
       </header>
       <Konfigurator
         apiBaseUrl={w.apiBaseUrl}

@@ -20,7 +20,9 @@ import './konfigurator.css';
 // A-0444/A-0477: Telefon ist freiwillig (Festnetz erlaubt, E-Mail bleibt Pflicht). Eine Nummer geht als leadCustomer.phone an Magicline
 // wie bei der Hauptseite (Handy → WhatsApp-Bestätigung); lehnt Magicline die Buchung mit Nummer ab, einmal ohne Nummer nochmal (Nummer steht dann in der Notiz).
 // A-0598: Test „Kontakt zuerst“ (kontaktAnteil > 0): Gruppe B beginnt mit Vorname + EINEM Kontaktweg, der bei „Weiter“ sofort gespeichert wird.
-// Gruppe A und kontaktAnteil 0 = Formular wie bisher. rueckkehr = Link aus der Erinnerung: Formular A, die Buchung wird dem Kontakt zugeordnet.
+// Gruppe A und kontaktAnteil 0 = Formular wie bisher. rueckkehr = Link aus der Erinnerung: gleich zum Termin, die Buchung wird dem Kontakt zugeordnet.
+// A-0601: Gruppe B und rueckkehr sind schlank: Name, ein Kontaktweg und Geburtsdatum zuerst, ohne PLZ (in Magicline seit A-0600 freiwillig), Ziel, Erfahrung und Trainer-Hinweis.
+// Danach fragt Lena über die Vorab-Wege (A-0478 WhatsApp, A-0493 Link in der Mail), Hinweis dazu auf /bestaetigung. Immer mit Trainer. Wer WhatsApp wählt, gibt die E-Mail im letzten Schritt an (Magicline-Pflicht).
 // Lena-Weitergabe: gleicher sessionStorage-Schlüssel wie der bisherige Wizard (fi_booking), damit /bestaetigung greift.
 
 type Slot = { startDateTime: string; endDateTime?: string };
@@ -97,6 +99,7 @@ export default function Konfigurator(props: Props) {
 
   const [gruppe, setGruppe] = useState<Gruppe | null>(testLaeuft ? null : 'a'); // null = noch nicht zugeteilt (nur bei laufendem Test, bis die Seite bereit ist)
   const STEPS = gruppe === 'b' ? STEPS_B : STEPS_A;
+  const schlank = gruppe === 'b' || !!rueckkehr;
   const [step, setStep] = useState<Step>('termin');
   const [kanal, setKanal] = useState<Kanal>('whatsapp');
   const [kontaktJa, setKontaktJa] = useState(false);
@@ -176,7 +179,7 @@ export default function Konfigurator(props: Props) {
 
   // Validierung: Magicline-Pflicht (Name, E-Mail, Geburtsdatum ab 18, PLZ); Telefon freiwillig, aber wenn eingetragen, dann gültig (A-0477)
   const dobIso = dobToIso(f.dob);
-  const handy = handyPruefen(f.handy);
+  const handy = handyPruefen(gruppe === 'b' && kanal === 'email' ? '' : f.handy); // E-Mail gewählt: eine vorher getippte Nummer zählt nicht und geht nicht mit
   const err: Record<string, string> = {};
   if (f.vorname.trim().length < 2) err.vorname = 'Bitte deinen Vornamen eintragen.';
   if (f.nachname.trim().length < 2) err.nachname = 'Bitte deinen Nachnamen eintragen.';
@@ -184,11 +187,12 @@ export default function Konfigurator(props: Props) {
   if (!handy.ok) err.handy = handy.fehler;
   if (!dobIso) err.dob = 'Bitte als TT.MM.JJJJ eintragen, z. B. 14.03.1985.';
   else if (!ageOk(dobIso)) err.dob = 'Das Probetraining ist ab 18 Jahren. Wir freuen uns, wenn du volljährig bist.';
-  if (!/^\d{5}$/.test(f.zip.trim())) err.zip = 'Bitte die 5-stellige PLZ eintragen.';
+  if (!schlank && !/^\d{5}$/.test(f.zip.trim())) err.zip = 'Bitte die 5-stellige PLZ eintragen.';
   if (!trainer && !f.bio) err.bio = 'Bitte bestätige den Hinweis oder wähle „Doch mit Trainer“.';
   if (!f.consent) err.consent = 'Bitte bestätige den Datenschutzhinweis, damit wir den Termin buchen dürfen.';
   const kontaktFeld = kanal === 'whatsapp' ? 'handy' : 'email';
   if (gruppe === 'b' && kanal === 'whatsapp' && (handy.leer || !handy.ok || !handy.mobil)) err.handy = 'Bitte deine Handynummer eintragen, z. B. 0151 23456789.';
+  if (gruppe === 'b' && kanal === 'whatsapp' && err.email) err.email = 'Bitte eine gültige E-Mail eintragen, z. B. anna@beispiel.de.';
   if (gruppe === 'b' && step === 'kontakt' && kanal === 'email' && err.email) err.email = 'Bitte eine gültige E-Mail eintragen, z. B. anna@beispiel.de.';
   const formValid = Object.keys(err).length === 0 && (!f.hint.trim() || f.hintOk);
   const touch = (k: string) => setTouched((t) => ({ ...t, [k]: true }));
@@ -218,8 +222,10 @@ export default function Konfigurator(props: Props) {
 
   // Schritt „Kontakt“ (Gruppe B): sofort im Hintergrund speichern und ohne Warten weiter zum Termin.
   const kontaktWeiter = () => {
-    setTouched((t) => ({ ...t, vorname: true, [kontaktFeld]: true }));
-    if (err.vorname || err[kontaktFeld]) { document.getElementById(err.vorname ? 'kf-vorname' : `kf-${kontaktFeld}`)?.focus(); return; }
+    const felder = ['vorname', 'nachname', kontaktFeld, 'dob'];
+    setTouched((t) => ({ ...t, ...Object.fromEntries(felder.map((k) => [k, true])) }));
+    const falsch = felder.find((k) => err[k]);
+    if (falsch) { document.getElementById(`kf-${falsch}`)?.focus(); return; }
     if (!kontaktId.current) kontaktId.current = neueId();
     const k = { id: kontaktId.current, vorname: f.vorname.trim(), kanal, wert: kanal === 'whatsapp' ? handy.e164 : f.email.trim(), ja: kontaktJa, src: source };
     const stand = JSON.stringify(k);
@@ -244,7 +250,7 @@ export default function Konfigurator(props: Props) {
 
   const submit = async () => {
     setTouched({ _all: true });
-    if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); return; }
+    if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); else if (schlank && err.email) document.getElementById('kf-email')?.focus(); return; }
     const note = [
       noteSource, handy.leer ? 'Kein Telefon angegeben' : `${handy.mobil ? 'Handy' : 'Telefon (Festnetz)'}: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
       `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
@@ -254,7 +260,7 @@ export default function Konfigurator(props: Props) {
       if (!dryRun) {
         const buchen = (mitNummer: boolean) => fetch(`${apiBaseUrl}/trialsession/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           studioId: Number(studioId), startDateTime: slot.startDateTime, trainerRequired: trainer, note,
-          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer && !handy.leer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, address: { zip: f.zip.trim(), country: 'DE' },
+          leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer && !handy.leer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, ...(schlank ? {} : { address: { zip: f.zip.trim(), country: 'DE' } }),
             privacyConfiguration: { email: f.marketing, phone: f.marketing, letter: false, textMessage: f.marketing, mySportsMessage: false } } }) });
         let r = await buchen(true);
         if (!handy.leer && r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
@@ -282,7 +288,7 @@ export default function Konfigurator(props: Props) {
         window.dispatchEvent(new CustomEvent('fi:booked', { detail: { startDateTime: slot.startDateTime, source } }));
       } else funnel('ok', source);
       try {
-        window.sessionStorage.setItem('fi_booking', JSON.stringify({ v: 1, vorname: f.vorname.trim().slice(0, 40), start: slot.startDateTime, end: slot.endDateTime || '', trainer, ziel: zielLabel || '', erfahrung: erfLabel || '', zeit: '', fokus: fokusLabels.join(', '), goalKey: ziel, expKey: erfahrung, focusKeys: fokus, focusLabels: fokusLabels, plan: ziel ? bausteine.map((b) => b.titel) : [], planTrainer: trainer, at: Date.now() }));
+        window.sessionStorage.setItem('fi_booking', JSON.stringify({ v: 1, vorname: f.vorname.trim().slice(0, 40), start: slot.startDateTime, end: slot.endDateTime || '', trainer, ziel: zielLabel || '', erfahrung: erfLabel || '', zeit: '', fokus: fokusLabels.join(', '), goalKey: ziel, expKey: erfahrung, focusKeys: fokus, focusLabels: fokusLabels, plan: ziel ? bausteine.map((b) => b.titel) : [], planTrainer: trainer, ...(schlank ? { vorab: handy.mobil ? 'whatsapp' : 'email' } : {}), at: Date.now() }));
         if (!dryRun && confirmHref) {
           // Mit Marketing-Einwilligung kurz warten, damit Meta-Pixel und Google-Tag die Buchung vor dem Seitenwechsel absenden.
           if (hasConsent('marketing')) await new Promise((res) => setTimeout(res, 800));
@@ -320,7 +326,8 @@ export default function Konfigurator(props: Props) {
         {step === 'kontakt' && kontaktText ? (
           <form noValidate onSubmit={(e) => { e.preventDefault(); kontaktWeiter(); }}>
             <div className="kf-fields">
-              <Feld id="vorname" label="Dein Vorname" wide fehler={show('vorname')} input={{ type: 'text', autoComplete: 'given-name', enterKeyHint: 'next', maxLength: 40, value: f.vorname, onChange: (e) => setF({ ...f, vorname: e.target.value }), onBlur: () => { if (f.vorname) touch('vorname'); } }} />
+              <Feld id="vorname" label="Vorname" fehler={show('vorname')} input={{ type: 'text', autoComplete: 'given-name', enterKeyHint: 'next', maxLength: 40, value: f.vorname, onChange: (e) => setF({ ...f, vorname: e.target.value }), onBlur: () => { if (f.vorname) touch('vorname'); } }} />
+              <Feld id="nachname" label="Nachname" fehler={show('nachname')} input={{ type: 'text', autoComplete: 'family-name', enterKeyHint: 'next', maxLength: 60, value: f.nachname, onChange: (e) => setF({ ...f, nachname: e.target.value }), onBlur: () => { if (f.nachname) touch('nachname'); } }} />
             </div>
             <p className="kf-frage" id="kf-kanal-h">Wie sollen wir dich erreichen?</p>
             <div className="kf-kanal" role="group" aria-labelledby="kf-kanal-h">
@@ -332,14 +339,15 @@ export default function Konfigurator(props: Props) {
             </div>
             <div className="kf-fields">
               {kanal === 'whatsapp' ? (
-                <Feld key="handy" id="handy" label="Deine Handynummer" wide fehler={show('handy')} input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'done', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => { if (f.handy) touch('handy'); } }} />
+                <Feld key="handy" id="handy" label="Deine Handynummer" wide fehler={show('handy')} input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => { if (f.handy) touch('handy'); } }} />
               ) : (
-                <Feld key="email" id="email" label="Deine E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'done', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => { if (f.email) touch('email'); } }} />
+                <Feld key="email" id="email" label="Deine E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'next', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => { if (f.email) touch('email'); } }} />
               )}
+              <Feld id="dob" label="Geburtsdatum" wide fehler={show('dob')} hinweis="Das Probetraining ist ab 18 Jahren." input={{ type: 'text', inputMode: 'numeric', autoComplete: 'bday', placeholder: 'TT.MM.JJJJ', maxLength: 10, enterKeyHint: 'done', value: f.dob, onChange: (e) => setF({ ...f, dob: autoDots(e.target.value) }), onBlur: () => { if (f.dob) touch('dob'); } }} />
             </div>
             <label className="kf-check"><input id="kf-kontaktja" type="checkbox" checked={kontaktJa} onChange={(e) => setKontaktJa(e.target.checked)} /><span>{kontaktText[kanal]} <i>(freiwillig, buchen kannst du auch ohne)</i></span></label>
             <div className="kf-foot"><button type="submit" className="kf-cta">Weiter zum Termin</button></div>
-            <p className="kf-why">Mit „Weiter“ speichern wir Vorname und Kontakt für deine Buchung. Buchst du nicht, löschen wir beides nach spätestens 30 Tagen. Das Probetraining ist ab 18 Jahren. <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></p>
+            <p className="kf-why">Mit „Weiter“ speichern wir Vorname und Kontakt für deine Buchung. Buchst du nicht, löschen wir beides nach spätestens 30 Tagen. Nachname und Geburtsdatum senden wir erst, wenn du buchst. <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></p>
           </form>
         ) : null}
 
@@ -382,19 +390,20 @@ export default function Konfigurator(props: Props) {
 
         {step === 'daten' && slot ? (
           <>
-            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. {gruppe === 'b' ? 'Nur noch diese Angaben, dann steht dein Termin.' : 'Nur diese 5 Angaben brauchen wir für die Buchung, Telefon ist freiwillig.'}</p>
-            {gruppe === 'b' ? <p className="kf-wer"><span><b>{vorname}</b> · {kanal === 'whatsapp' ? `WhatsApp ${handy.nummer}` : f.email.trim()}</span><button type="button" className="kf-link" onClick={() => go('kontakt')}>Ändern</button></p> : null}
-            <div className="kf-fields">
+            <p className="kf-sub">{fmtFull(slot.startDateTime)} · {trainer ? 'mit Trainer' : 'ohne Trainer'}. {gruppe === 'b' ? (kanal === 'whatsapp' ? 'Nur noch deine E-Mail, dann steht dein Termin.' : 'Kurz bestätigen, dann steht dein Termin.') : schlank ? 'Nur diese Angaben brauchen wir für die Buchung, Telefon ist freiwillig.' : 'Nur diese 5 Angaben brauchen wir für die Buchung, Telefon ist freiwillig.'}</p>
+            {gruppe === 'b' ? <p className="kf-wer"><span><b>{vorname} {f.nachname.trim()}</b> · {kanal === 'whatsapp' ? `WhatsApp ${handy.nummer}` : f.email.trim()}</span><button type="button" className="kf-link" onClick={() => go('kontakt')}>Ändern</button></p> : null}
+            {gruppe === 'b' && kanal === 'email' ? null : <div className="kf-fields">
               {gruppe === 'b' ? null : <Feld id="vorname" label="Vorname" fehler={show('vorname')} input={{ type: 'text', autoComplete: 'given-name', enterKeyHint: 'next', value: f.vorname, onChange: (e) => setF({ ...f, vorname: e.target.value }), onBlur: () => touch('vorname') }} />}
-              <Feld id="nachname" label="Nachname" fehler={show('nachname')} input={{ type: 'text', autoComplete: 'family-name', enterKeyHint: 'next', value: f.nachname, onChange: (e) => setF({ ...f, nachname: e.target.value }), onBlur: () => touch('nachname') }} />
-              {gruppe === 'b' && kanal === 'email' ? null : <Feld id="email" label="E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'next', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => touch('email') }} />}
-              {gruppe === 'b' && kanal === 'whatsapp' ? null : <Feld id="handy" label="Telefon (freiwillig)" wide fehler={show('handy')} hinweis="Mit Handynummer kommt die Bestätigung auch per WhatsApp. Festnetz geht auch – oder einfach leer lassen." input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => touch('handy') }} />}
-              <Feld id="dob" label="Geburtsdatum" fehler={show('dob')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'bday', placeholder: 'TT.MM.JJJJ', maxLength: 10, enterKeyHint: 'next', value: f.dob, onChange: (e) => setF({ ...f, dob: autoDots(e.target.value) }), onBlur: () => touch('dob') }} />
-              <Feld id="zip" label="PLZ" fehler={show('zip')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'postal-code', maxLength: 5, enterKeyHint: 'done', value: f.zip, onChange: (e) => setF({ ...f, zip: e.target.value.replace(/\D/g, '') }), onBlur: () => touch('zip') }} />
-            </div>
-            <p className="kf-why">Warum Geburtsdatum und PLZ? Unser Buchungssystem verlangt sie, und das Probetraining ist ab 18.</p>
+              {gruppe === 'b' ? null : <Feld id="nachname" label="Nachname" fehler={show('nachname')} input={{ type: 'text', autoComplete: 'family-name', enterKeyHint: 'next', value: f.nachname, onChange: (e) => setF({ ...f, nachname: e.target.value }), onBlur: () => touch('nachname') }} />}
+              <Feld id="email" label="E-Mail" wide fehler={show('email')} hinweis={typoHint(f.email) ? <>Meintest du <button type="button" onClick={() => setF({ ...f, email: typoHint(f.email) })}>{typoHint(f.email)}</button>?</> : null} input={{ type: 'email', inputMode: 'email', autoComplete: 'email', enterKeyHint: 'next', value: f.email, onChange: (e) => setF({ ...f, email: e.target.value }), onBlur: () => touch('email') }} />
+              {gruppe === 'b' ? null : <Feld id="handy" label="Telefon (freiwillig)" wide fehler={show('handy')} hinweis="Mit Handynummer kommt die Bestätigung auch per WhatsApp. Festnetz geht auch – oder einfach leer lassen." input={{ type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '0151 23456789', maxLength: 24, enterKeyHint: 'next', value: f.handy, onChange: (e) => setF({ ...f, handy: e.target.value }), onBlur: () => touch('handy') }} />}
+              {gruppe === 'b' ? null : <Feld id="dob" label="Geburtsdatum" fehler={show('dob')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'bday', placeholder: 'TT.MM.JJJJ', maxLength: 10, enterKeyHint: 'next', value: f.dob, onChange: (e) => setF({ ...f, dob: autoDots(e.target.value) }), onBlur: () => touch('dob') }} />}
+              {schlank ? null : <Feld id="zip" label="PLZ" fehler={show('zip')} input={{ type: 'text', inputMode: 'numeric', autoComplete: 'postal-code', maxLength: 5, enterKeyHint: 'done', value: f.zip, onChange: (e) => setF({ ...f, zip: e.target.value.replace(/\D/g, '') }), onBlur: () => touch('zip') }} />}
+            </div>}
+            {!schlank ? <p className="kf-why">Warum Geburtsdatum und PLZ? Unser Buchungssystem verlangt sie, und das Probetraining ist ab 18.</p>
+              : gruppe === 'b' && kanal === 'email' ? null : <p className="kf-why">{gruppe === 'b' ? 'Warum noch die E-Mail? Unser Buchungssystem legt den Termin nur mit E-Mail an.' : 'Warum das Geburtsdatum? Das Probetraining ist ab 18.'}</p>}
 
-            <fieldset className="kf-ziel"><legend>Was ist dein Ziel? <i>(optional, dein Trainer bereitet sich darauf vor)</i></legend>
+            {schlank ? null : <><fieldset className="kf-ziel"><legend>Was ist dein Ziel? <i>(optional, dein Trainer bereitet sich darauf vor)</i></legend>
               <div className="kf-chipsel">
                 {ZIELE.map((z) => <button key={z.key} type="button" className={ziel === z.key ? 'on' : ''} aria-pressed={ziel === z.key} onClick={() => { const neu = ziel === z.key ? '' : z.key; setZiel(neu); if (!istErfahren(regelmaessig ? 'regelmaessig' : '', neu)) setTrainer(true); }}>{z.label}</button>)}
               </div>
@@ -423,7 +432,7 @@ export default function Konfigurator(props: Props) {
                 <p className="kf-muted">Das liest nur dein Trainer.</p>
                 {f.hint.trim() ? <label className="kf-check"><input type="checkbox" checked={f.hintOk} onChange={(e) => setF({ ...f, hintOk: e.target.checked })} /><span>Ich willige ein, dass Fit-Inn Trier diese Angabe (auch gesundheitsbezogen) speichert, um mein Probetraining vorzubereiten. Widerruf jederzeit möglich.</span></label> : null}
               </div>
-            ) : null}
+            ) : null}</>}
 
             <label className={`kf-check ${show('consent') ? 'bad' : ''}`}><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} onBlur={() => touch('consent')} /><span>{consentText} <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></span></label>
             {show('consent') ? <em className="kf-err" role="alert">{err.consent}</em> : null}

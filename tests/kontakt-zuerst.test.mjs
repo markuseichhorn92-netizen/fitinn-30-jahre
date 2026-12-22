@@ -46,3 +46,8 @@ test('Zähler: nur feste Werte', () => {
   for (const s of ['kz_start', 'kz_ok']) { assert.ok(A.absprungErlaubt(s, '/konfigurator', 'a') && A.absprungErlaubt(s, '/konfigurator', 'b')); assert.ok(!A.absprungErlaubt(s, '/konfigurator', 'c') && !A.absprungErlaubt(s, '/black-week', 'a')); }
   assert.ok(A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt') && A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt-handy'));
 });
+test('A-0601: Haken ohne den Namen Lena, Startwort für die Vorab-Fragen', () => {
+  const t = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')).kontaktText;
+  for (const [k, w] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) assert.ok(t[k].startsWith(`Die KI von Fit-Inn Trier darf mir zu meinem Probetraining per ${w} schreiben:`) && !/Lena/.test(t[k]), k);
+  assert.match(K.VORAB_WA, /^https:\/\/wa\.me\/17756184723\?text=Vorab-Fragen$/);
+});
