@@ -11,11 +11,13 @@ import Button from '@siteui/button';
 import Fragen from '@/sections/08-fragen';
 import Deco from '@siteui/deco';
 import { hasConsent, CONSENT_EVENT } from '@/lib/consent';
+import { VORAB_WA } from '@/lib/kontaktTest';
 import styles from './styles.module.css';
 
 type Booking = {
   vorname: string; start: string; end: string; trainer: boolean; ziel: string; erfahrung: string;
   goalKey: string; expKey: string; focusLabels: string[]; plan: string[]; planTrainer: boolean;
+  vorab: '' | 'whatsapp' | 'email'; // A-0601: schlankes Formular ohne Ziele, Lena fragt danach auf diesem Weg
 };
 const strList = (v: any, n: number) => (Array.isArray(v) ? v : []).map((x) => String(x || '').slice(0, 80)).filter(Boolean).slice(0, n);
 const keyOf = (v: any) => (/^[a-z_]{1,24}$/.test(String(v || '')) ? String(v) : '');
@@ -38,7 +40,7 @@ function readBooking(): Booking | null {
     const d = JSON.parse(raw);
     if (!d || typeof d.start !== 'string' || isNaN(new Date(d.start).getTime())) return null;
     return { vorname: String(d.vorname || '').slice(0, 40), start: d.start, end: typeof d.end === 'string' ? d.end : '', trainer: !!d.trainer, ziel: String(d.ziel || ''), erfahrung: String(d.erfahrung || ''),
-      goalKey: keyOf(d.goalKey), expKey: keyOf(d.expKey), focusLabels: strList(d.focusLabels, 3), plan: strList(d.plan, 4), planTrainer: !!d.planTrainer };
+      goalKey: keyOf(d.goalKey), expKey: keyOf(d.expKey), focusLabels: strList(d.focusLabels, 3), plan: strList(d.plan, 4), planTrainer: !!d.planTrainer, vorab: d.vorab === 'whatsapp' || d.vorab === 'email' ? d.vorab : '' };
   } catch { return null; }
 }
 const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { timeZone: TZ, ...o }).format(new Date(iso));
@@ -177,7 +179,14 @@ export default function Bestaetigung(props: any) {
               </ul>
             </div>
           </motion.div>
-          <p className={styles.mail}>{mailNote}{x?.tip ? <> <strong>{x.tip}</strong></> : null}</p>
+          <p className={styles.mail}>{b.vorab === 'whatsapp' ? 'Die Bestätigung kommt per WhatsApp oder E-Mail.' : mailNote}{x?.tip ? <> <strong>{x.tip}</strong></> : null}</p>
+          {b.vorab ? (
+            <div className={styles.vorab}>
+              <strong>Was möchtest du erreichen?</strong>
+              <p>{b.vorab === 'whatsapp' ? 'Beantworte Lena, der KI von Fit-Inn Trier, ein paar kurze Fragen. Dann kann sich dein Trainer auf dich vorbereiten. Freiwillig.' : 'In deiner Bestätigung per E-Mail findest du einen Knopf für deine Ziele. Dann kann sich dein Trainer auf dich vorbereiten. Freiwillig.'}</p>
+              {b.vorab === 'whatsapp' ? <a className={styles.pillLight} href={VORAB_WA} target="_blank" rel="noopener noreferrer">Fragen per WhatsApp beantworten</a> : null}
+            </div>
+          ) : null}
 
           <div className={styles.cal}>
             <span className={styles.calLabel}>{calendarLabel}</span>

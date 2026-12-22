@@ -4,6 +4,8 @@
 
 export type Gruppe = 'a' | 'b';
 export type Kanal = 'whatsapp' | 'email';
+// A-0601: öffnet den Chat mit dem Startwort der Vorab-Fragen (Zentrale lib/waPtVorab.js, RX.start). Der Test dort prüft dasselbe Wort.
+export const VORAB_WA = 'https://wa.me/17756184723?text=Vorab-Fragen';
 export const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const MERKER = 'fi_kz';
 const MERKER_TAGE = 60;
