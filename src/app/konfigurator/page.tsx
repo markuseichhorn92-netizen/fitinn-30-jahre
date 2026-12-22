@@ -37,6 +37,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         studioId={w.studioId}
         consentText={w.consentText}
         marketingText={w.marketingText}
+        nachfassText={w.nachfassText}
+        nachfassVariante={w.nachfassVariante}
         privacyHref={w.privacyHref}
         privacyLabel={w.privacyLabel}
         phoneDisplay={w.phoneDisplay}
