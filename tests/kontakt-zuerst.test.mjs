@@ -48,6 +48,6 @@ test('Zähler: nur feste Werte', () => {
 });
 test('A-0601: Haken ohne den Namen Lena, Startwort für die Vorab-Fragen', () => {
   const t = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')).kontaktText;
-  for (const [k, w] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) assert.ok(t[k].startsWith(`Die KI von Fit-Inn Trier darf mir zu meinem Probetraining per ${w} schreiben:`) && !/Lena/.test(t[k]), k);
+  for (const [k, w] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) assert.ok(t[k].startsWith(`Fit-Inn Trier darf mir zu meinem Probetraining per ${w} schreiben:`) && !/Lena|KI\b/.test(t[k]), k);
   assert.match(K.VORAB_WA, /^https:\/\/wa\.me\/17756184723\?text=Vorab-Fragen$/);
 });
