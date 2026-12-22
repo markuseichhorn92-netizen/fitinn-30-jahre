@@ -28,7 +28,7 @@ const SUB: Partial<Record<Step, string>> = {};
 
 type Props = {
   apiBaseUrl?: string; studioId?: number | string; bookingWindowDays?: number; dryRun?: boolean; source?: string;
-  consentText: string; marketingText: string; privacyHref: string; privacyLabel?: string;
+  consentText: string; marketingText: string; nachfassText?: string; nachfassVariante?: string; privacyHref: string; privacyLabel?: string;
   phoneDisplay: string; phoneHref: string; noteSource?: string; confirmHref?: string;
 };
 
@@ -80,7 +80,7 @@ function Feld({ id, label, fehler, hinweis, wide, input }: { id: string; label: 
 export default function Konfigurator(props: Props) {
   const {
     apiBaseUrl = 'https://fit-inn-trier.api.magicline.com/connect/v1', studioId = 1210005460, bookingWindowDays = 14,
-    dryRun = false, source = 'konfigurator', consentText, marketingText, privacyHref, privacyLabel = 'Datenschutz',
+    dryRun = false, source = 'konfigurator', consentText, marketingText, nachfassText, nachfassVariante, privacyHref, privacyLabel = 'Datenschutz',
     phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref,
   } = props;
 
@@ -92,7 +92,7 @@ export default function Konfigurator(props: Props) {
   const [slotState, setSlotState] = useState<'loading' | 'ok' | 'empty' | 'error'>('loading');
   const [day, setDay] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
-  const [f, setF] = useState({ vorname: '', nachname: '', email: '', handy: '', dob: '', zip: '', consent: false, marketing: false, hint: '', hintOk: false, bio: false });
+  const [f, setF] = useState({ vorname: '', nachname: '', email: '', handy: '', dob: '', zip: '', consent: false, marketing: false, nachfass: false, hint: '', hintOk: false, bio: false });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -206,6 +206,15 @@ export default function Konfigurator(props: Props) {
         if (!handy.leer && r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
         if (!r.ok) throw new Error(String(r.status));
       } else { await new Promise((res) => setTimeout(res, 700)); }
+      // A-0594: freiwilliges Ja zur Nachfrage bei verpasstem Probetraining speichern (eigener Haken A bzw. Werbe-Haken B).
+      // Klappt das nicht, gilt die Buchung trotzdem und es wird später einfach nicht nachgefragt.
+      const nachJa = nachfassVariante === 'B' ? f.marketing : !!nachfassText && f.nachfass;
+      if (!dryRun && nachJa && handy.mobil) {
+        await Promise.race([
+          fetch('/api/wa-nachfassen', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: handy.e164, variante: nachfassVariante, checked: true }) }).catch(() => null),
+          new Promise((res) => setTimeout(res, 2500)),
+        ]);
+      }
       if (!dryRun) {
         interest.reportBooking('success', source, { email: f.email, firstname: f.vorname, lastname: f.nachname, zip: f.zip });
         abgeschlossen.current = true; funnel('from_ok', motivAusUrl('c'));
@@ -331,6 +340,9 @@ export default function Konfigurator(props: Props) {
             <label className={`kf-check ${show('consent') ? 'bad' : ''}`}><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} onBlur={() => touch('consent')} /><span>{consentText} <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></span></label>
             {show('consent') ? <em className="kf-err" role="alert">{err.consent}</em> : null}
             <label className="kf-check"><input type="checkbox" checked={f.marketing} onChange={(e) => setF({ ...f, marketing: e.target.checked })} /><span>{marketingText} <i>(freiwillig)</i></span></label>
+            {nachfassText && nachfassVariante !== 'B' && handy.mobil ? (
+              <label className="kf-check"><input id="kf-nachfass" type="checkbox" checked={f.nachfass} onChange={(e) => setF({ ...f, nachfass: e.target.checked })} /><span>{nachfassText} <i>(freiwillig)</i></span></label>
+            ) : null}
 
             {failed ? <p className="kf-alert" role="alert">Die Buchung hat leider nicht geklappt. Versuch es nochmal oder ruf uns an: <a href={phoneHref}>{phoneDisplay}</a> <button type="button" className="kf-link" onClick={() => go('termin')}>Anderen Termin wählen</button></p> : null}
 
