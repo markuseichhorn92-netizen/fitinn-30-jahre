@@ -182,3 +182,17 @@
 .kf-bio p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--grey); }
 .kf-bio .kf-check { margin-top: 10px; }
 .kf-biobtn { margin-top: 12px; width: 100%; min-height: 48px; font-size: 15px; cursor: pointer; }
+
+/* A-0598 „Kontakt zuerst“ (nur Test-Gruppe B) */
+.kf-intro-b { display: none; }
+main:has(.kf[data-gruppe="b"]) .kf-intro-a { display: none; }
+main:has(.kf[data-gruppe="b"]) .kf-intro-b { display: block; }
+.kf-warten { min-height: 420px; }
+.kf .kf-frage { margin: 20px 0 10px; font-weight: 800; font-size: 18px; line-height: 1.25; }
+.kf-kanal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kf-kanal .kf-opt { flex-direction: column; justify-content: center; gap: 8px; min-height: 104px; padding: 14px 10px; text-align: center; font-size: 17px; }
+.kf .kf-wer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 4px 4px 4px 16px; background: var(--eis); border-radius: 14px; font-size: 15px; }
+.kf-wer span { min-width: 0; overflow-wrap: anywhere; }
+.kf-card form .kf-fields { margin-top: 14px; }
+.kf-card form .kf-why { margin-top: 16px; }
+.kf-card form .kf-why a { color: var(--tuerkis-d); font-weight: 700; }

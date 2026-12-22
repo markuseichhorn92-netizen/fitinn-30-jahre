@@ -111,7 +111,7 @@ export function starteAbsprungMessung(): () => void {
 }
 
 // Serverseitige Prüfung für /api/f: nur feste Kombinationen aus Schritt, Seite und Kurzbezeichnung werden gezählt.
-const KF_SCHRITTE = ['ziel', 'erfahrung', 'zeit', 'fokus', 'plan', 'termin', 'daten'];
+const KF_SCHRITTE = ['kontakt', 'ziel', 'erfahrung', 'zeit', 'fokus', 'plan', 'termin', 'daten'];
 const KF_FELDER = ['vorname', 'nachname', 'email', 'handy', 'dob', 'zip', 'consent'];
 const BW = '/black-week';
 const KF = '/konfigurator';
@@ -127,8 +127,10 @@ const REGELN: Record<string, { page: string; src: (s: string) => boolean }> = {
   dwell: { page: BW, src: (s) => (ZEITEN as readonly string[]).includes(s) },
   toggle: { page: BW, src: (s) => s === 't104' || s === 't52' },
   faq: { page: BW, src: (s) => /^q([0-9]|1[0-5])$/.test(s) },
-  kf_exit: { page: KF, src: (s) => KF_SCHRITTE.includes(s) || KF_FELDER.some((f) => s === `daten-${f}`) },
+  kf_exit: { page: KF, src: (s) => KF_SCHRITTE.includes(s) || KF_FELDER.some((f) => s === `daten-${f}` || s === `kontakt-${f}`) },
   kf_err: { page: KF, src: (s) => KF_FELDER.includes(s) },
+  kz_start: { page: KF, src: (s) => s === 'a' || s === 'b' }, // A-0598: Besucher je Test-Gruppe (a = heutiges Formular, b = Kontakt zuerst), nur bei laufendem Test
+  kz_ok: { page: KF, src: (s) => s === 'a' || s === 'b' }, // A-0598: Buchung je Test-Gruppe
   kf_ohne_nummer: { page: KF, src: (s) => /^4\d\d$/.test(s) }, // A-0444: Magicline lehnte Buchung mit Handynummer ab (HTTP-Status)
   kf_tel: { page: KF, src: (s) => s === 'mobil' || s === 'festnetz' || s === 'leer' }, // A-0477: welche Telefonangabe bei der Buchung (Telefon freiwillig)
 };

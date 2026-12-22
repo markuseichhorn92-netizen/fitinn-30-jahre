@@ -8,7 +8,7 @@
 // ok (gebucht) · fail (Magicline-Buchung fehlgeschlagen) ·
 // cta_seen (Hero-Button ≥ 50 % im Sichtfeld; Einstieg free = frei, covered = von Banner/Leiste teilweise verdeckt) ·
 // start-ios / start-android / start-wlan (Klick auf /start: Store-Knopf bzw. WLAN-Anmeldeseite; Einstieg = technogym, fitinn, wlan) ·
-// kf_<schritt> (Probetraining-Konfigurator: ziel, erfahrung, zeit, fokus, plan, termin, daten, fertig) ·
+// kf_<schritt> (Probetraining-Konfigurator: kontakt, ziel, erfahrung, zeit, fokus, plan, termin, daten, fertig) ·
 // consent_shown (Cookie-Banner eingeblendet) · consent_accept (Einstieg all = „Akzeptieren“, custom = eigene Auswahl) · consent_necessary (Einstieg all = „Nur notwendige“, custom = eigene Auswahl ohne Häkchen).
 // Absprung-Messung (Black Week, src/lib/absprung.ts): quelle (Herkunft) · from · from_open · from_kf · from_ok (Anzeigen-Motiv je Stufe) · sec · exit · depth · dwell · toggle · faq ·
 // consent_log = Einwilligungs-Nachweis (eigener Speicher, siehe unten): zufällige ID, Banner-Version, Auswahl, Zeit, Seite, Art (all/custom). Keine IP, kein Name.
@@ -18,7 +18,7 @@ import { kvEnabled, kvPipeline } from '@/lib/kv';
 import { ABSPRUNG_SCHRITTE, absprungErlaubt } from '@/lib/absprung';
 
 export const runtime = 'nodejs';
-const STEPS = /^(view|start-(ios|android|wlan)|open|submit|ok|fail|cta_seen|consent_shown|consent_accept|consent_necessary|s_(slot|goal|experience|focus|name|contact|address|confirm|hint)|kf_(ziel|erfahrung|zeit|fokus|plan|termin|daten|fertig)|rueckruf_(open|ok|fail))$/;
+const STEPS = /^(view|start-(ios|android|wlan)|open|submit|ok|fail|cta_seen|consent_shown|consent_accept|consent_necessary|s_(slot|goal|experience|focus|name|contact|address|confirm|hint)|kf_(kontakt|ziel|erfahrung|zeit|fokus|plan|termin|daten|fertig)|rueckruf_(open|ok|fail))$/;
 const PAGE = /^\/[a-z0-9\-/]{0,60}$/;
 const SRC = /^[a-z0-9-]{0,24}$/;
 const KEEP_SECONDS = 400 * 24 * 3600;

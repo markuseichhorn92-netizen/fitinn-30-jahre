@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Konfigurator from '@/components/konfigurator/Konfigurator';
+import { ID_RE, anteilLesen } from '@/lib/kontaktTest';
 import wizard from '@/content/11-wizard.json';
 import ConsentLink from '@/components/ConsentLink';
 import WhatsAppKontakt from '@/components/WhatsAppKontakt';
@@ -21,16 +22,20 @@ const QUELLEN: Record<string, { source: string; note: string }> = {
   klar: { source: 'klar', note: 'Gebucht über Konfigurator (Angebotsseite klar)' },
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string | string[]; e?: string | string[] }> }) {
   const w = wizard as any;
-  const q = (await searchParams).q;
+  const { q, e } = await searchParams;
+  // A-0598: ?e=… = Rückkehr aus der Erinnerung (zufällige Kennung, keine Daten). Anteil 0 = Test aus, Seite wie bisher.
+  const rueckkehr = typeof e === 'string' && ID_RE.test(e) ? e : '';
+  const anteil = anteilLesen(process.env.KONTAKT_ZUERST_ANTEIL);
   const quelle = QUELLEN[String(Array.isArray(q) ? q[0] : q || '')];
   return (
     <main style={{ background: 'linear-gradient(180deg,#eaf4f6 0%,#f7fbfc 30%,#f4fafb 100%)', minHeight: '100vh', ['--fc-outfit' as any]: outfit.style.fontFamily }}>
       <header style={{ maxWidth: 720, margin: '0 auto', padding: '22px 16px 6px', fontFamily: `${outfit.style.fontFamily}, system-ui, sans-serif`, color: '#14252D' }}>
         <img src="/media/c/logo-petrol.png" alt="Fit-Inn Trier" width={112} height={34} style={{ height: 34, width: 'auto', display: 'block' }} />
         <h1 style={{ margin: '18px 0 8px', fontWeight: 800, fontSize: 'clamp(30px,8vw,46px)', lineHeight: 1.04, letterSpacing: '-.03em' }}>Buch dein Probetraining.</h1>
-        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Termin wählen, fünf Angaben, fertig. Kostenlos und unverbindlich.</p>
+        <p className="kf-intro-a" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Termin wählen, fünf Angaben, fertig. Kostenlos und unverbindlich.</p>
+        {anteil > 0 && !rueckkehr ? <p className="kf-intro-b" style={{ margin: 0, fontSize: 17, lineHeight: 1.4, color: '#475467' }}>Kontakt, Termin, ein paar Angaben, fertig. Kostenlos und unverbindlich.</p> : null}
       </header>
       <Konfigurator
         apiBaseUrl={w.apiBaseUrl}
@@ -46,6 +51,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         source={quelle?.source}
         noteSource={quelle?.note || 'Gebucht über Konfigurator'}
         confirmHref={w.confirmHref}
+        kontaktAnteil={anteil}
+        kontaktText={w.kontaktText}
+        rueckkehr={rueckkehr}
       />
       <footer style={{ maxWidth: 720, margin: '0 auto', padding: '8px 16px 32px', textAlign: 'center', fontSize: 14, color: '#475467', fontFamily: `${outfit.style.fontFamily}, system-ui, sans-serif` }}>
         <WhatsAppKontakt tone="light" />
