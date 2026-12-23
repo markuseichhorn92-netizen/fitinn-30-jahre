@@ -125,14 +125,10 @@
   "nachfassVariante": "A",
   "nachfassText": "Wenn ich mein Probetraining verpasse, darf mir Lena, die KI von Fit-Inn Trier, per WhatsApp schreiben und einen neuen Termin anbieten (höchstens zwei Nachrichten). Abmelden geht jederzeit mit „STOPP“.",
   "kontaktText": {
-    "whatsapp": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort).",
-    "email": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort)."
+    "whatsapp": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung, Terminerinnerung und, falls ich nicht abschließe, höchstens eine Nachfrage. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink).",
+    "email": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung, Terminerinnerung und, falls ich nicht abschließe, höchstens eine Nachfrage. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink)."
   },
   "kontaktFehler": "Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen. Ohne ihn kannst du hier nicht weiter.",
-  "kontaktNachfass": {
-    "whatsapp": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per WhatsApp oder E-Mail schicken. Abmelden geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort).",
-    "email": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per WhatsApp oder E-Mail schicken. Abmelden geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort)."
-  },
   "privacyLabel": "Datenschutz",
   "privacyHref": "https://fit-inn-trier.de/datenschutz-fit-inn-trier",
   "validationText": "Bitte fülle alle Felder aus und bestätige den Datenschutzhinweis. Das Probetraining ist ab 18 Jahren.",

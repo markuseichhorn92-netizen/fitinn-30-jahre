@@ -47,13 +47,13 @@ test('Zähler: nur feste Werte', () => {
   assert.ok(A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt') && A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt-handy'));
 });
 test('A-0601/A-0604: Haken ohne den Namen Lena, Pflicht-Haken nennt nur Bestätigung und Terminerinnerung', () => {
-  const w = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')), t = w.kontaktText, n = w.kontaktNachfass;
-  assert.strictEqual(t.whatsapp, t.email, 'A-0613: EIN Haken für beide Kanäle'); assert.strictEqual(n.whatsapp, n.email, 'A-0613: ein Nachfass-Haken für beide Kanäle');
+  const w = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')), t = w.kontaktText;
+  assert.strictEqual(t.whatsapp, t.email, 'A-0613: EIN Haken für beide Kanäle');
+  assert.strictEqual(w.kontaktNachfass, undefined, 'A-0613 v2: es gibt kein zweites Kästchen mehr');
   for (const k of ['whatsapp', 'email']) {
     assert.ok(t[k].startsWith('Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben:') && !/Lena|KI\b/.test(t[k]), k);
-    assert.ok(/Bestätigung und Terminerinnerung/.test(t[k]) && /Widerrufen geht jederzeit/.test(t[k]) && /STOPP/.test(t[k]) && /Abmeldelink/.test(t[k]), 'Pflicht-Haken: ' + k);
-    assert.ok(!/freiwillig|auch ohne|nicht abschließe|höchstens/.test(t[k]), 'Pflicht-Haken ohne Nachfassen und ohne „freiwillig“: ' + k);
-    assert.ok(/per WhatsApp oder E-Mail schicken/.test(n[k]) && /nicht abschließe/.test(n[k]) && /höchstens eine Nachricht/.test(n[k]) && /Abmelden geht jederzeit/.test(n[k]) && /STOPP/.test(n[k]) && !/Lena|KI\b/.test(n[k]), 'Nachfass-Haken: ' + k);
+    assert.ok(/Bestätigung, Terminerinnerung/.test(t[k]) && /Widerrufen geht jederzeit/.test(t[k]) && /STOPP/.test(t[k]) && /Abmeldelink/.test(t[k]), 'Haken: ' + k);
+    assert.ok(/Bestätigung, Terminerinnerung und, falls ich nicht abschließe, höchstens eine Nachfrage/.test(t[k]) && !/freiwillig|Antwort/.test(t[k]), 'ein Haken deckt Bestätigung, Erinnerung und eine Nachfrage ab: ' + k);
   }
   assert.match(w.kontaktFehler, /Haken/);
   assert.match(K.VORAB_WA, /^https:\/\/wa\.me\/17756184723\?text=Vorab-Fragen$/);
@@ -63,7 +63,7 @@ test('A-0604: Weiter ohne Haken ist im Formular und auf dem Server gesperrt', ()
   assert.ok(!/buchen kannst du auch ohne/.test(f), 'alter Zusatz „freiwillig, buchen kannst du auch ohne“ ist weg');
   assert.match(f, /if \(gruppe === 'b' && !kontaktJa\) err\.kontaktja = /, 'Fehler am Haken');
   assert.match(f, /const felder = \['vorname', 'nachname', kontaktFeld, 'dob', 'kontaktja'\]/, 'Weiter prüft den Haken');
-  assert.match(f, /ja: true as const, nf: kontaktNf/, 'gesendet wird nie ja=false');
+  assert.match(f, /ja: true as const, nf: true/, 'gesendet wird nie ja=false'); assert.ok(!/kf-kontaktnf|kontaktNachfass/.test(f), 'kein zweites Kästchen im Formular');
   assert.match(r, /if \(b\.ja !== true\) return NextResponse\.json\(\{ ok: false, error: 'einwilligung' \}, \{ status: 400 \}\)/, 'Server lehnt ohne Haken ab');
   assert.ok(r.indexOf("b.ja !== true") < r.indexOf('fetch(url'), 'Ablehnung vor dem Weiterreichen');
 });
