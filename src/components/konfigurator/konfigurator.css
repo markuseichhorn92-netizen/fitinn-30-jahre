@@ -196,3 +196,25 @@ main:has(.kf[data-gruppe="b"]) .kf-intro-b { display: block; }
 .kf-card form .kf-fields { margin-top: 14px; }
 .kf-card form .kf-why { margin-top: 16px; }
 .kf-card form .kf-why a { color: var(--tuerkis-d); font-weight: 700; }
+
+/* A-0628 Feste Leiste am Handy: Haupt-Knopf (Weiter / Termin buchen) bleibt unten sichtbar, links „Fragen?“ (Chat) und „Zurück“.
+   Ab 720 px unverändert (Leiste fließt wie bisher in der Karte, Chat- und Zurück-Knopf der Leiste sind dort aus). */
+.kf-bar { display: contents; }
+.kf-chat, .kf-bar-back { display: none; }
+@media (max-width: 719px) {
+  .kf[data-leiste] { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  html:has(.kf[data-leiste]) { scroll-padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .kf[data-leiste] .kf-card { animation-name: kf-fade; }   /* eine bewegte Karte würde die feste Leiste mitnehmen */
+  .kf[data-leiste] .kf-back { display: none; }
+  .kf-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 8px; align-items: stretch; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(20, 37, 45, .10); transition: transform .2s var(--ease); }
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) { .kf-bar { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
+  .kf[data-tippt] .kf-bar { transform: translateY(115%); pointer-events: none; visibility: hidden; transition: transform .2s var(--ease), visibility 0s .2s; }
+  .kf-chat, .kf-bar-back { display: flex; flex: none; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--petrol); cursor: pointer; padding: 0; }
+  .kf-chat { flex-direction: column; gap: 1px; width: 64px; font-size: 12px; font-weight: 700; line-height: 1.1; }
+  .kf-bar-back { width: 52px; font-size: 22px; font-weight: 800; }
+  .kf-bar .kf-cta { flex: 1 1 0; min-width: 0; width: auto; font-size: 17px; padding: 8px 12px; }
+  .kf-foot { margin-top: 12px; }
+}
+@media (max-width: 359px) { .kf-chat span { display: none; } .kf-chat { width: 52px; } }
+@keyframes kf-fade { from { opacity: 0; } to { opacity: 1; } }
