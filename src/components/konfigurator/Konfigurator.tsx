@@ -34,7 +34,7 @@ const SUB: Partial<Record<Step, string>> = {};
 
 type Props = {
   apiBaseUrl?: string; studioId?: number | string; bookingWindowDays?: number; dryRun?: boolean; source?: string;
-  consentText: string; marketingText: string; nachfassText?: string; nachfassVariante?: string; privacyHref: string; privacyLabel?: string;
+  consentText: string; marketingText: string; nachfassText?: string; nachfassVariante?: string; einHakenText?: string; einHakenVersion?: string; privacyHref: string; privacyLabel?: string;
   phoneDisplay: string; phoneHref: string; noteSource?: string; confirmHref?: string;
   kontaktAnteil?: number; kontaktText?: Record<Kanal, string>; kontaktFehler?: string; rueckkehr?: string;
 };
@@ -92,7 +92,7 @@ function Feld({ id, label, fehler, hinweis, wide, input }: { id: string; label: 
 export default function Konfigurator(props: Props) {
   const {
     apiBaseUrl = 'https://fit-inn-trier.api.magicline.com/connect/v1', studioId = 1210005460, bookingWindowDays = 14,
-    dryRun = false, source = 'konfigurator', consentText, marketingText, nachfassText, nachfassVariante, privacyHref, privacyLabel = 'Datenschutz',
+    dryRun = false, source = 'konfigurator', consentText, marketingText, nachfassText, nachfassVariante, einHakenText, einHakenVersion = '', privacyHref, privacyLabel = 'Datenschutz',
     phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref, kontaktAnteil = 0, kontaktText, kontaktFehler = 'Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen.', rueckkehr = '',
   } = props;
   const testLaeuft = kontaktAnteil > 0 && !rueckkehr && !!kontaktText;
@@ -254,25 +254,26 @@ export default function Konfigurator(props: Props) {
     if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); else if (schlank && err.email) document.getElementById('kf-email')?.focus(); return; }
     const note = [
       noteSource, handy.leer ? 'Kein Telefon angegeben' : `${handy.mobil ? 'Handy' : 'Telefon (Festnetz)'}: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
-      `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
+      `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, einHakenText ? `Einwilligung: ein Kästchen (Kontakt, Angebote, Nachfrage) ${einHakenVersion}`.trim() : '', !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
     ].filter(Boolean).join(' · ');
     setSending(true); setFailed(false); funnel('submit', source); funnel('kf_tel', handy.leer ? 'leer' : handy.mobil ? 'mobil' : 'festnetz');
     try {
       if (!dryRun) {
+        const werbeJa = !!einHakenText || f.marketing;     // A-0622: der eine Haken deckt auch die Angebote ab (Werbe-Kanäle in Magicline an)
         const buchen = (mitNummer: boolean) => fetch(`${apiBaseUrl}/trialsession/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           studioId: Number(studioId), startDateTime: slot.startDateTime, trainerRequired: trainer, note,
           leadCustomer: { firstname: f.vorname.trim(), lastname: f.nachname.trim(), email: f.email.trim(), ...(mitNummer && !handy.leer ? { phone: handy.nummer } : {}), dateOfBirth: dobIso, ...(schlank ? {} : { address: { zip: f.zip.trim(), country: 'DE' } }),
-            privacyConfiguration: { email: f.marketing, phone: f.marketing, letter: false, textMessage: f.marketing, mySportsMessage: false } } }) });
+            privacyConfiguration: { email: werbeJa, phone: werbeJa, letter: false, textMessage: werbeJa, mySportsMessage: false } } }) });
         let r = await buchen(true);
         if (!handy.leer && r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
         if (!r.ok) throw new Error(String(r.status));
       } else { await new Promise((res) => setTimeout(res, 700)); }
       // A-0594: freiwilliges Ja zur Nachfrage bei verpasstem Probetraining speichern (eigener Haken A bzw. Werbe-Haken B).
       // Klappt das nicht, gilt die Buchung trotzdem und es wird später einfach nicht nachgefragt.
-      const nachJa = nachfassVariante === 'B' ? f.marketing : !!nachfassText && f.nachfass;
+      const nachJa = einHakenText ? true : nachfassVariante === 'B' ? f.marketing : !!nachfassText && f.nachfass;     // A-0622: der eine Haken gilt auch für die Nachfrage
       if (!dryRun && nachJa && handy.mobil) {
         await Promise.race([
-          fetch('/api/wa-nachfassen', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: handy.e164, variante: nachfassVariante, checked: true }) }).catch(() => null),
+          fetch('/api/wa-nachfassen', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: handy.e164, variante: einHakenText ? 'C' : nachfassVariante, checked: true }) }).catch(() => null),
           new Promise((res) => setTimeout(res, 2500)),
         ]);
       }
@@ -438,12 +439,13 @@ export default function Konfigurator(props: Props) {
               </div>
             ) : null}</>}
 
-            <label className={`kf-check ${show('consent') ? 'bad' : ''}`}><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} onBlur={() => touch('consent')} /><span>{consentText} <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></span></label>
+            <label className={`kf-check ${show('consent') ? 'bad' : ''}`}><input id="kf-consent" type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} onBlur={() => touch('consent')} aria-required={einHakenText ? 'true' : undefined} /><span>{einHakenText || consentText} <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></span></label>
             {show('consent') ? <em className="kf-err" role="alert">{err.consent}</em> : null}
+            {einHakenText ? null : <>
             <label className="kf-check"><input type="checkbox" checked={f.marketing} onChange={(e) => setF({ ...f, marketing: e.target.checked })} /><span>{marketingText} <i>(freiwillig)</i></span></label>
             {nachfassText && nachfassVariante !== 'B' && handy.mobil ? (
               <label className="kf-check"><input id="kf-nachfass" type="checkbox" checked={f.nachfass} onChange={(e) => setF({ ...f, nachfass: e.target.checked })} /><span>{nachfassText} <i>(freiwillig)</i></span></label>
-            ) : null}
+            ) : null}</>}
 
             {failed ? <p className="kf-alert" role="alert">Die Buchung hat leider nicht geklappt. Versuch es nochmal oder ruf uns an: <a href={phoneHref}>{phoneDisplay}</a> <button type="button" className="kf-link" onClick={() => go('termin')}>Anderen Termin wählen</button></p> : null}
 

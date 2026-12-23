@@ -50,6 +50,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         marketingText={w.marketingText}
         nachfassText={w.nachfassText}
         nachfassVariante={w.nachfassVariante}
+        einHakenText={w.einHakenText}
+        einHakenVersion={w.einHakenVersion}
         privacyHref={w.privacyHref}
         privacyLabel={w.privacyLabel}
         phoneDisplay={w.phoneDisplay}

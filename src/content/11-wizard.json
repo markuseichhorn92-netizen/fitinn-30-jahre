@@ -123,6 +123,8 @@
   "consentText": "Meine Angaben gehen zur Terminbuchung an das Studio-System von Fit-Inn Trier (Magicline); für Rückfragen zum Termin darf mich Fit-Inn Trier per Telefon, E-Mail oder WhatsApp kontaktieren. Datenschutzhinweise gelesen.",
   "marketingText": "Fit-Inn Trier darf mich per Telefon, E-Mail oder WhatsApp über Angebote informieren (jederzeit widerrufbar).",
   "nachfassVariante": "A",
+  "einHakenVersion": "2026-12-23.4",
+  "einHakenText": "Meine Angaben gehen zur Terminbuchung an das Studio-System von Fit-Inn Trier (Magicline). Fit-Inn Trier darf mir per Telefon, E-Mail und WhatsApp zu meinem Probetraining schreiben (Bestätigung, Rückfragen, Terminerinnerung, bei verpasstem Termin höchstens zwei Nachrichten mit einem neuen Termin) und mich über Angebote informieren. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink). Datenschutzhinweise gelesen.",
   "nachfassText": "Wenn ich mein Probetraining verpasse, darf mir Lena, die KI von Fit-Inn Trier, per WhatsApp schreiben und einen neuen Termin anbieten (höchstens zwei Nachrichten). Abmelden geht jederzeit mit „STOPP“.",
   "kontaktText": {
     "whatsapp": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung, Terminerinnerung und, falls ich nicht abschließe, höchstens eine Nachfrage. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink).",
