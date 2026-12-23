@@ -59,7 +59,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         confirmHref={w.confirmHref}
         kontaktAnteil={anteil}
         kontaktText={w.kontaktText}
-        kontaktNachfass={w.kontaktNachfass}
         kontaktFehler={w.kontaktFehler}
         rueckkehr={rueckkehr}
       />

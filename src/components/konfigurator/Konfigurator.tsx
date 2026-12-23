@@ -36,7 +36,7 @@ type Props = {
   apiBaseUrl?: string; studioId?: number | string; bookingWindowDays?: number; dryRun?: boolean; source?: string;
   consentText: string; marketingText: string; nachfassText?: string; nachfassVariante?: string; privacyHref: string; privacyLabel?: string;
   phoneDisplay: string; phoneHref: string; noteSource?: string; confirmHref?: string;
-  kontaktAnteil?: number; kontaktText?: Record<Kanal, string>; kontaktNachfass?: Record<Kanal, string>; kontaktFehler?: string; rueckkehr?: string;
+  kontaktAnteil?: number; kontaktText?: Record<Kanal, string>; kontaktFehler?: string; rueckkehr?: string;
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -93,7 +93,7 @@ export default function Konfigurator(props: Props) {
   const {
     apiBaseUrl = 'https://fit-inn-trier.api.magicline.com/connect/v1', studioId = 1210005460, bookingWindowDays = 14,
     dryRun = false, source = 'konfigurator', consentText, marketingText, nachfassText, nachfassVariante, privacyHref, privacyLabel = 'Datenschutz',
-    phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref, kontaktAnteil = 0, kontaktText, kontaktNachfass, kontaktFehler = 'Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen.', rueckkehr = '',
+    phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref, kontaktAnteil = 0, kontaktText, kontaktFehler = 'Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen.', rueckkehr = '',
   } = props;
   const testLaeuft = kontaktAnteil > 0 && !rueckkehr && !!kontaktText;
 
@@ -103,7 +103,6 @@ export default function Konfigurator(props: Props) {
   const [step, setStep] = useState<Step>('termin');
   const [kanal, setKanal] = useState<Kanal>('whatsapp');
   const [kontaktJa, setKontaktJa] = useState(false);       // PFLICHT (A-0604): Bestätigung + Terminerinnerung
-  const [kontaktNf, setKontaktNf] = useState(false);       // freiwillig: höchstens eine Nachricht, falls die Buchung nicht abgeschlossen wird
   const kontaktId = useRef(rueckkehr);
   const gesendet = useRef(''); // letzter gespeicherter Stand, damit „Zurück“ und „Weiter“ nichts doppelt schicken
   const u18Gemeldet = useRef(false);
@@ -229,7 +228,7 @@ export default function Konfigurator(props: Props) {
     const falsch = felder.find((k) => err[k]);
     if (falsch) { document.getElementById(`kf-${falsch}`)?.focus(); return; }
     if (!kontaktId.current) kontaktId.current = neueId();
-    const k = { id: kontaktId.current, vorname: f.vorname.trim(), kanal, wert: kanal === 'whatsapp' ? handy.e164 : f.email.trim(), ja: true as const, nf: kontaktNf, src: source };
+    const k = { id: kontaktId.current, vorname: f.vorname.trim(), kanal, wert: kanal === 'whatsapp' ? handy.e164 : f.email.trim(), ja: true as const, nf: true, src: source };
     const stand = JSON.stringify(k);
     if (!dryRun && gesendet.current !== stand) { gesendet.current = stand; kontaktSenden(k).then((ok) => { if (!ok && gesendet.current === stand) gesendet.current = ''; }); }
     letztesFeld.current = '';
@@ -334,7 +333,7 @@ export default function Konfigurator(props: Props) {
             <p className="kf-frage" id="kf-kanal-h">Wie sollen wir dich erreichen?</p>
             <div className="kf-kanal" role="group" aria-labelledby="kf-kanal-h">
               {(['whatsapp', 'email'] as Kanal[]).map((k) => (
-                <button key={k} type="button" className={`kf-opt ${kanal === k ? 'on' : ''}`} aria-pressed={kanal === k} onClick={() => { if (kanal === k) return; setKanal(k); setKontaktJa(false); setKontaktNf(false); }}>
+                <button key={k} type="button" className={`kf-opt ${kanal === k ? 'on' : ''}`} aria-pressed={kanal === k} onClick={() => { if (kanal === k) return; setKanal(k); }}>
                   <span className="kf-ico"><KanalIcon k={k} /></span><strong>{k === 'whatsapp' ? 'WhatsApp' : 'E-Mail'}</strong>
                 </button>
               ))}
@@ -351,7 +350,6 @@ export default function Konfigurator(props: Props) {
               <label className={`kf-check ${show('kontaktja') ? 'bad' : ''}`}><input id="kf-kontaktja" type="checkbox" checked={kontaktJa} onChange={(e) => setKontaktJa(e.target.checked)} onBlur={() => touch('kontaktja')} aria-required="true" aria-invalid={!!show('kontaktja')} aria-describedby={show('kontaktja') ? 'kf-kontaktja-m' : undefined} /><span>{kontaktText[kanal]}</span></label>
               {show('kontaktja') ? <em id="kf-kontaktja-m" className="kf-err" role="alert">{err.kontaktja}</em> : null}
             </div>
-            {kontaktNachfass ? <label className="kf-check"><input id="kf-kontaktnf" type="checkbox" checked={kontaktNf} onChange={(e) => setKontaktNf(e.target.checked)} /><span>{kontaktNachfass[kanal]} <i>(freiwillig)</i></span></label> : null}
             <div className="kf-foot"><button type="submit" className="kf-cta">Weiter zum Termin</button></div>
             <p className="kf-why">Mit „Weiter“ speichern wir Vorname und Kontakt für deine Buchung. Buchst du nicht, löschen wir beides nach spätestens 30 Tagen. Nachname und Geburtsdatum senden wir erst, wenn du buchst. <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></p>
           </form>
