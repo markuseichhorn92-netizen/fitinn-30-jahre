@@ -46,8 +46,23 @@ test('Zähler: nur feste Werte', () => {
   for (const s of ['kz_start', 'kz_ok']) { assert.ok(A.absprungErlaubt(s, '/konfigurator', 'a') && A.absprungErlaubt(s, '/konfigurator', 'b')); assert.ok(!A.absprungErlaubt(s, '/konfigurator', 'c') && !A.absprungErlaubt(s, '/black-week', 'a')); }
   assert.ok(A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt') && A.absprungErlaubt('kf_exit', '/konfigurator', 'kontakt-handy'));
 });
-test('A-0601: Haken ohne den Namen Lena, Startwort für die Vorab-Fragen', () => {
-  const t = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')).kontaktText;
-  for (const [k, w] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) assert.ok(t[k].startsWith(`Fit-Inn Trier darf mir zu meinem Probetraining per ${w} schreiben:`) && !/Lena|KI\b/.test(t[k]), k);
+test('A-0601/A-0604: Haken ohne den Namen Lena, Pflicht-Haken nennt nur Bestätigung und Terminerinnerung', () => {
+  const w = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')), t = w.kontaktText, n = w.kontaktNachfass;
+  for (const [k, kw] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) {
+    assert.ok(t[k].startsWith(`Fit-Inn Trier darf mir zu meinem Probetraining per ${kw} schreiben:`) && !/Lena|KI\b/.test(t[k]), k);
+    assert.ok(/Bestätigung und Terminerinnerung/.test(t[k]) && /Widerrufen geht jederzeit/.test(t[k]), 'Pflicht-Haken: ' + k);
+    assert.ok(!/freiwillig|auch ohne|nicht abschließe|höchstens/.test(t[k]), 'Pflicht-Haken ohne Nachfassen und ohne „freiwillig“: ' + k);
+    assert.ok(new RegExp(`per ${kw} schicken`).test(n[k]) && /nicht abschließe/.test(n[k]) && /höchstens eine Nachricht/.test(n[k]) && /Abmelden geht jederzeit/.test(n[k]) && !/Lena|KI\b/.test(n[k]), 'Nachfass-Haken: ' + k);
+  }
+  assert.match(w.kontaktFehler, /Haken/);
   assert.match(K.VORAB_WA, /^https:\/\/wa\.me\/17756184723\?text=Vorab-Fragen$/);
+});
+test('A-0604: Weiter ohne Haken ist im Formular und auf dem Server gesperrt', () => {
+  const f = readFileSync('src/components/konfigurator/Konfigurator.tsx', 'utf8'), r = readFileSync('src/app/api/kontakt/route.ts', 'utf8');
+  assert.ok(!/buchen kannst du auch ohne/.test(f), 'alter Zusatz „freiwillig, buchen kannst du auch ohne“ ist weg');
+  assert.match(f, /if \(gruppe === 'b' && !kontaktJa\) err\.kontaktja = /, 'Fehler am Haken');
+  assert.match(f, /const felder = \['vorname', 'nachname', kontaktFeld, 'dob', 'kontaktja'\]/, 'Weiter prüft den Haken');
+  assert.match(f, /ja: true as const, nf: kontaktNf/, 'gesendet wird nie ja=false');
+  assert.match(r, /if \(b\.ja !== true\) return NextResponse\.json\(\{ ok: false, error: 'einwilligung' \}, \{ status: 400 \}\)/, 'Server lehnt ohne Haken ab');
+  assert.ok(r.indexOf("b.ja !== true") < r.indexOf('fetch(url'), 'Ablehnung vor dem Weiterreichen');
 });

@@ -34,7 +34,8 @@ export async function POST(req: Request) {
     const h = handyPruefen(roh.slice(0, 30));
     const wert = b.kanal === 'whatsapp' ? (h.ok && h.mobil ? h.e164 : '') : b.kanal === 'email' && EMAIL.test(roh) ? roh : '';
     if (vorname.length < 2 || vorname.length > 40 || !wert) return NextResponse.json({ ok: false }, { status: 400 });
-    kontakt = { id, vorname, kanal: b.kanal, wert, ja: b.ja === true, src: String(b?.src || '').replace(/[^a-z0-9-]/g, '').slice(0, 24) };
+    if (b.ja !== true) return NextResponse.json({ ok: false, error: 'einwilligung' }, { status: 400 });   // A-0604: ohne Pflicht-Haken wird nichts angenommen, auch nicht an der Oberfläche vorbei
+    kontakt = { id, vorname, kanal: b.kanal, wert, ja: true, nf: b.nf === true, src: String(b?.src || '').replace(/[^a-z0-9-]/g, '').slice(0, 24) };
   }
   const url = process.env.WA_OPTIN_URL; const secret = process.env.WA_OPTIN_SECRET;
   if (!url || !secret) return NextResponse.json({ ok: false, off: true });
