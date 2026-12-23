@@ -326,9 +326,11 @@ export default function Konfigurator(props: Props) {
     };
     upd();
     vv?.addEventListener('resize', upd); vv?.addEventListener('scroll', upd);
-    document.addEventListener('focusin', upd); window.addEventListener('resize', upd);
-    return () => { vv?.removeEventListener('resize', upd); vv?.removeEventListener('scroll', upd); document.removeEventListener('focusin', upd); window.removeEventListener('resize', upd); rootRef.current?.style.removeProperty('--kf-kb'); setTippt(false); };
+    document.addEventListener('focusin', upd); window.addEventListener('resize', upd); window.addEventListener('scroll', upd, { passive: true });
+    return () => { vv?.removeEventListener('resize', upd); vv?.removeEventListener('scroll', upd); document.removeEventListener('focusin', upd); window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd); rootRef.current?.style.removeProperty('--kf-kb'); setTippt(false); };
   }, [leisteAktiv, step]);
+  // Achtung: Das Skript-Tag im Layout trägt dieselbe id „lena-chat“ wie der Widget-Host, deshalb den Host mit Shadow-Root suchen.
+  const chatHost = () => Array.from(document.querySelectorAll<HTMLElement>('[id="lena-chat"]')).find((e) => !!e.shadowRoot) || null;
   const chatOeffnen = () => {
     const lc = (window as unknown as { LenaChat?: { oeffnen?: () => void } }).LenaChat;
     if (lc && typeof lc.oeffnen === 'function') lc.oeffnen(); else window.open('https://fit-inn-trier.de/kontakt', '_blank', 'noopener');
@@ -337,7 +339,7 @@ export default function Konfigurator(props: Props) {
     const mq = window.matchMedia('(max-width:719px)');
     let n = 0;
     const sync = () => {
-      const host = document.getElementById('lena-chat'); const sr = host?.shadowRoot;
+      const host = chatHost(); const sr = host?.shadowRoot;
       if (!host || !sr) return;
       let st = sr.getElementById('kf-leiste') as HTMLStyleElement | null;
       if (!st) { st = document.createElement('style'); st.id = 'kf-leiste'; st.textContent = '@media(max-width:719px){.knopf,.gruss{display:none!important}}'; sr.appendChild(st); }
@@ -350,7 +352,7 @@ export default function Konfigurator(props: Props) {
     window.addEventListener('resize', sync);
     return () => {
       window.clearInterval(iv); window.removeEventListener('resize', sync);
-      const host = document.getElementById('lena-chat'); const st = host?.shadowRoot?.getElementById('kf-leiste') as HTMLStyleElement | null;
+      const host = chatHost(); const st = host?.shadowRoot?.getElementById('kf-leiste') as HTMLStyleElement | null;
       if (st) st.disabled = true; host?.style.removeProperty('--lena-unten');
     };
   }, [leisteAktiv, tippt]);
