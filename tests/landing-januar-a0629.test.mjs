@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const u = (p) => new URL(p, import.meta.url);
 const ts = readFileSync(u('../src/app/januar/seite.ts'), 'utf8');
 const html = JSON.parse(ts.slice(ts.indexOf('= ') + 2, ts.lastIndexOf(';')));
-const route = readFileSync(u('../src/app/januar/route.ts'), 'utf8');
+const route = readFileSync(u('../src/app/januar/antwort.ts'), 'utf8');
 
 test('Buchen-Knöpfe führen auf die eigene Domain mit Herkunft januar', () => {
   const links = html.match(/href="\/konfigurator\?q=januar"/g) || [];
@@ -42,4 +42,18 @@ test('Aktion endet am 31.01.2027 (Berliner Zeit) mit Weiterleitung', () => {
 });
 test('Preise stimmen (Rechenbeispiel, Durchstreichung)', () => {
   for (const s of ['37,50', '43,50', '19,50', '4,50', '937,50', '619,50']) assert.ok(html.includes(s), s);
+});
+
+// A-0631: Landingpage auf der Startadresse
+test('A-0631: Startadresse zeigt die Landingpage per Rewrite, keine Weiterleitung auf die Hauptseite mehr', () => {
+  const cfg = readFileSync(u('../next.config.ts'), 'utf8');
+  assert.match(cfg, /source: '\/', destination: '\/angebot-start'/);
+  assert.doesNotMatch(cfg, /source: '\/', destination: ziel/);
+  assert.match(cfg, /source: '\/deal', destination: ziel/); // bisherige Weiterleitungen bleiben
+});
+test('A-0631: /januar bleibt Alias derselben Seite, canonical = Startadresse', () => {
+  assert.match(readFileSync(u('../src/app/januar/route.ts'), 'utf8'), /landingAntwort/);
+  assert.match(readFileSync(u('../src/app/angebot-start/route.ts'), 'utf8'), /landingAntwort/);
+  assert.match(html, /rel="canonical" href="https:\/\/angebot\.fit-inn-trier\.de\/">/);
+  assert.doesNotMatch(html, /rel="canonical" href="[^"]*\/januar"/);
 });
