@@ -202,14 +202,14 @@ main:has(.kf[data-gruppe="b"]) .kf-intro-b { display: block; }
 .kf-bar { display: contents; }
 .kf-chat, .kf-bar-back { display: none; }
 @media (max-width: 719px) {
-  .kf[data-leiste] { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  main:has(.kf[data-leiste]) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   html:has(.kf[data-leiste]) { scroll-padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
   .kf[data-leiste] .kf-card { animation-name: kf-fade; }   /* eine bewegte Karte würde die feste Leiste mitnehmen */
   .kf[data-leiste] .kf-back { display: none; }
   .kf-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 8px; align-items: stretch; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(20, 37, 45, .10); transition: transform .2s var(--ease); }
+    background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(20, 37, 45, .10); transform: translateY(calc(-1 * var(--kf-kb, 0px))); transition: transform .2s var(--ease); }
   @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) { .kf-bar { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
-  .kf[data-tippt] .kf-bar { transform: translateY(115%); pointer-events: none; visibility: hidden; transition: transform .2s var(--ease), visibility 0s .2s; }
+  .kf[data-tippt] .kf-bar { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
   .kf-chat, .kf-bar-back { display: flex; flex: none; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--petrol); cursor: pointer; padding: 0; }
   .kf-chat { flex-direction: column; gap: 1px; width: 64px; font-size: 12px; font-weight: 700; line-height: 1.1; }
   .kf-bar-back { width: 52px; font-size: 22px; font-weight: 800; }

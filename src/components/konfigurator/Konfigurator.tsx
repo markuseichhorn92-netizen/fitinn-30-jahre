@@ -304,11 +304,31 @@ export default function Konfigurator(props: Props) {
   // A-0628: Auf dem Handy (bis 719 px) sitzt der Haupt-Knopf in einer festen unteren Leiste (CSS .kf-bar), links daneben „Fragen?“ (Chat) und „Zurück“.
   // Die schwebende Chat-Taste des Widgets wird dort ausgeblendet (wie auf der Januar-Seite, A-0623); beim Tippen weicht die Leiste der Tastatur.
   const leisteAktiv = !!gruppe && step !== 'fertig';
+  // Tastatur: Die Leiste wandert über die Tastatur (visualViewport) und blendet sich nur aus, wenn sie das Feld im Fokus verdecken würde.
   const [tippt, setTippt] = useState(false);
-  const tipptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const textFeld = (t: EventTarget | null) => { const el = t as HTMLElement | null; if (!el || !el.tagName) return false; if (el.tagName === 'TEXTAREA') return true; if (el.tagName !== 'INPUT') return false; return !['checkbox', 'radio', 'button', 'submit'].includes((el as HTMLInputElement).type); };
-  const onFokus = (e: React.FocusEvent) => { if (tipptTimer.current) clearTimeout(tipptTimer.current); if (textFeld(e.target)) setTippt(true); };
-  const onFokusWeg = () => { if (tipptTimer.current) clearTimeout(tipptTimer.current); tipptTimer.current = setTimeout(() => { if (!textFeld(document.activeElement)) setTippt(false); }, 150); };
+  useEffect(() => {
+    if (!leisteAktiv) return;
+    const vv = window.visualViewport;
+    const upd = () => {
+      const root = rootRef.current; if (!root) return;
+      const bar = root.querySelector('.kf-bar') as HTMLElement | null; if (!bar) return;
+      const mobil = window.matchMedia('(max-width:719px)').matches;
+      const kb = vv && mobil ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      const offen = kb > 120;
+      root.style.setProperty('--kf-kb', offen ? `${kb}px` : '0px');
+      let verdeckt = false;
+      const a = document.activeElement as HTMLElement | null;
+      if (offen && vv && a && root.contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes((a as HTMLInputElement).type)))) {
+        const r = a.getBoundingClientRect(); const barTop = vv.offsetTop + vv.height - bar.offsetHeight;
+        verdeckt = r.bottom + 8 > barTop && r.top < vv.offsetTop + vv.height;
+      }
+      setTippt(verdeckt);
+    };
+    upd();
+    vv?.addEventListener('resize', upd); vv?.addEventListener('scroll', upd);
+    document.addEventListener('focusin', upd); window.addEventListener('resize', upd);
+    return () => { vv?.removeEventListener('resize', upd); vv?.removeEventListener('scroll', upd); document.removeEventListener('focusin', upd); window.removeEventListener('resize', upd); rootRef.current?.style.removeProperty('--kf-kb'); setTippt(false); };
+  }, [leisteAktiv, step]);
   const chatOeffnen = () => {
     const lc = (window as unknown as { LenaChat?: { oeffnen?: () => void } }).LenaChat;
     if (lc && typeof lc.oeffnen === 'function') lc.oeffnen(); else window.open('https://fit-inn-trier.de/kontakt', '_blank', 'noopener');
@@ -349,7 +369,7 @@ export default function Konfigurator(props: Props) {
   const vorname = f.vorname.trim();
 
   return (
-    <div className="kf" ref={rootRef} data-dir={dir} data-leiste={leisteAktiv ? '1' : undefined} data-tippt={tippt ? '1' : undefined} onFocus={onFokus} onBlur={onFokusWeg} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined}>
+    <div className="kf" ref={rootRef} data-dir={dir} data-leiste={leisteAktiv ? '1' : undefined} data-tippt={tippt ? '1' : undefined} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined}>
       {dryRun ? <p className="kf-vorschau" role="note">Vorschau: Alles ist klickbar und die Termine sind echt, gebucht wird nichts.</p> : null}
 
       {!gruppe ? <div className="kf-card kf-warten" aria-busy="true"><p className="kf-muted">Einen Moment …</p></div> : <>
