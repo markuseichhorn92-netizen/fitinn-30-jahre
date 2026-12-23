@@ -334,7 +334,7 @@ export default function Konfigurator(props: Props) {
             <p className="kf-frage" id="kf-kanal-h">Wie sollen wir dich erreichen?</p>
             <div className="kf-kanal" role="group" aria-labelledby="kf-kanal-h">
               {(['whatsapp', 'email'] as Kanal[]).map((k) => (
-                <button key={k} type="button" className={`kf-opt ${kanal === k ? 'on' : ''}`} aria-pressed={kanal === k} onClick={() => { if (kanal === k) return; setKanal(k); setKontaktJa(false); setKontaktNf(false); }}>
+                <button key={k} type="button" className={`kf-opt ${kanal === k ? 'on' : ''}`} aria-pressed={kanal === k} onClick={() => { if (kanal === k) return; setKanal(k); }}>
                   <span className="kf-ico"><KanalIcon k={k} /></span><strong>{k === 'whatsapp' ? 'WhatsApp' : 'E-Mail'}</strong>
                 </button>
               ))}

@@ -48,11 +48,12 @@ test('Zähler: nur feste Werte', () => {
 });
 test('A-0601/A-0604: Haken ohne den Namen Lena, Pflicht-Haken nennt nur Bestätigung und Terminerinnerung', () => {
   const w = JSON.parse(readFileSync('src/content/11-wizard.json', 'utf8')), t = w.kontaktText, n = w.kontaktNachfass;
-  for (const [k, kw] of [['whatsapp', 'WhatsApp'], ['email', 'E-Mail']]) {
-    assert.ok(t[k].startsWith(`Fit-Inn Trier darf mir zu meinem Probetraining per ${kw} schreiben:`) && !/Lena|KI\b/.test(t[k]), k);
-    assert.ok(/Bestätigung und Terminerinnerung/.test(t[k]) && /Widerrufen geht jederzeit/.test(t[k]), 'Pflicht-Haken: ' + k);
+  assert.strictEqual(t.whatsapp, t.email, 'A-0613: EIN Haken für beide Kanäle'); assert.strictEqual(n.whatsapp, n.email, 'A-0613: ein Nachfass-Haken für beide Kanäle');
+  for (const k of ['whatsapp', 'email']) {
+    assert.ok(t[k].startsWith('Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben:') && !/Lena|KI\b/.test(t[k]), k);
+    assert.ok(/Bestätigung und Terminerinnerung/.test(t[k]) && /Widerrufen geht jederzeit/.test(t[k]) && /STOPP/.test(t[k]) && /Abmeldelink/.test(t[k]), 'Pflicht-Haken: ' + k);
     assert.ok(!/freiwillig|auch ohne|nicht abschließe|höchstens/.test(t[k]), 'Pflicht-Haken ohne Nachfassen und ohne „freiwillig“: ' + k);
-    assert.ok(new RegExp(`per ${kw} schicken`).test(n[k]) && /nicht abschließe/.test(n[k]) && /höchstens eine Nachricht/.test(n[k]) && /Abmelden geht jederzeit/.test(n[k]) && !/Lena|KI\b/.test(n[k]), 'Nachfass-Haken: ' + k);
+    assert.ok(/per WhatsApp oder E-Mail schicken/.test(n[k]) && /nicht abschließe/.test(n[k]) && /höchstens eine Nachricht/.test(n[k]) && /Abmelden geht jederzeit/.test(n[k]) && /STOPP/.test(n[k]) && !/Lena|KI\b/.test(n[k]), 'Nachfass-Haken: ' + k);
   }
   assert.match(w.kontaktFehler, /Haken/);
   assert.match(K.VORAB_WA, /^https:\/\/wa\.me\/17756184723\?text=Vorab-Fragen$/);

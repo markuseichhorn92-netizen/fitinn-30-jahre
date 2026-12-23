@@ -125,13 +125,13 @@
   "nachfassVariante": "A",
   "nachfassText": "Wenn ich mein Probetraining verpasse, darf mir Lena, die KI von Fit-Inn Trier, per WhatsApp schreiben und einen neuen Termin anbieten (höchstens zwei Nachrichten). Abmelden geht jederzeit mit „STOPP“.",
   "kontaktText": {
-    "whatsapp": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit mit „STOPP“.",
-    "email": "Fit-Inn Trier darf mir zu meinem Probetraining per E-Mail schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit über den Link in der E-Mail."
+    "whatsapp": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort).",
+    "email": "Fit-Inn Trier darf mir zu meinem Probetraining per WhatsApp und E-Mail schreiben: Bestätigung und Terminerinnerung. Widerrufen geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort)."
   },
   "kontaktFehler": "Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen. Ohne ihn kannst du hier nicht weiter.",
   "kontaktNachfass": {
-    "whatsapp": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per WhatsApp schicken. Abmelden geht jederzeit mit „STOPP“.",
-    "email": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per E-Mail schicken. Abmelden geht jederzeit über den Link in der E-Mail."
+    "whatsapp": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per WhatsApp oder E-Mail schicken. Abmelden geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort).",
+    "email": "Falls ich die Buchung nicht abschließe, darf Fit-Inn Trier mir höchstens eine Nachricht per WhatsApp oder E-Mail schicken. Abmelden geht jederzeit (WhatsApp: „STOPP“, E-Mail: Abmeldelink oder Antwort)."
   },
   "privacyLabel": "Datenschutz",
   "privacyHref": "https://fit-inn-trier.de/datenschutz-fit-inn-trier",
