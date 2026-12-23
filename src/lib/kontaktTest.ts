@@ -48,7 +48,7 @@ export function neueId(): string {
 }
 export function idVergessen() { try { window.sessionStorage.removeItem(ID_MERKER); } catch { /* egal */ } }
 
-export type Kontakt = { id: string; vorname: string; kanal: Kanal; wert: string; ja: boolean; src: string };
+export type Kontakt = { id: string; vorname: string; kanal: Kanal; wert: string; ja: true; nf: boolean; src: string };   // ja = Pflicht-Haken (A-0604), nf = freiwilliger Nachfass-Haken
 
 // Im Hintergrund speichern, das Formular wartet nie darauf. Klappt es nicht, ein zweiter Versuch; danach geht die Buchung normal weiter.
 export async function kontaktSenden(k: Kontakt | { id: string; stand: 'gebucht' | 'u18' }, pause = 1500): Promise<boolean> {

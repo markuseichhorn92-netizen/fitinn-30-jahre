@@ -53,6 +53,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         confirmHref={w.confirmHref}
         kontaktAnteil={anteil}
         kontaktText={w.kontaktText}
+        kontaktNachfass={w.kontaktNachfass}
+        kontaktFehler={w.kontaktFehler}
         rueckkehr={rueckkehr}
       />
       <footer style={{ maxWidth: 720, margin: '0 auto', padding: '8px 16px 32px', textAlign: 'center', fontSize: 14, color: '#475467', fontFamily: `${outfit.style.fontFamily}, system-ui, sans-serif` }}>
