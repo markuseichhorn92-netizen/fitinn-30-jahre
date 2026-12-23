@@ -32,6 +32,7 @@ export function herkunftNotiz(search?: string): string {
     const q = new URLSearchParams(search ?? window.location.search);
     const src = clean(q.get('utm_source')).toLowerCase();
     const content = clean(q.get('utm_content')).slice(0, 30);
+    const kampagne = clean(q.get('utm_campaign')).slice(0, 30); // A-0639: Kampagne mit in die Notiz
     let kanal = '';
     // utm_source zuerst (eindeutig gesetzt in unseren Anzeigen), dann Klick-IDs
     if (src === 'meta' || src === 'facebook' || src === 'instagram') kanal = 'Meta-Anzeige';
@@ -40,6 +41,6 @@ export function herkunftNotiz(search?: string): string {
     else if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) kanal = 'Google-Anzeige';
     else if (q.get('fbclid')) kanal = 'Meta-Anzeige';
     if (!kanal) return '';
-    return `Herkunft: ${kanal}${content ? ` (${content})` : ''}`;
+    return `Herkunft: ${kanal}${kampagne ? ` · ${kampagne}` : ''}${content ? ` (${content})` : ''}`;
   } catch { return ''; }
 }
