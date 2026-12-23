@@ -20,6 +20,8 @@ const QUELLEN: Record<string, { source: string; note: string }> = {
   freunde: { source: 'freunde', note: 'Gebucht über Konfigurator (Freunde werben)' },
   'black-week': { source: 'black-week', note: 'Gebucht über Konfigurator (Black Week 2026)' },
   klar: { source: 'klar', note: 'Gebucht über Konfigurator (Angebotsseite klar)' },
+  // A-0629: Januar-Landingpage „Dein Start zum halben Preis“ (angebot.fit-inn-trier.de/januar)
+  januar: { source: 'januar', note: 'Gebucht über Konfigurator (Januar-Landingpage Start zum halben Preis)' },
   // A-0605: alle „Probetraining buchen“-Knöpfe der anderen Seiten öffnen diese Seite. q nennt nur die Herkunft (keine Personendaten).
   website: { source: 'website', note: 'Gebucht über Konfigurator (Hauptseite fit-inn-trier.de)' },
   blog: { source: 'blog', note: 'Gebucht über Konfigurator (Blog)' },
