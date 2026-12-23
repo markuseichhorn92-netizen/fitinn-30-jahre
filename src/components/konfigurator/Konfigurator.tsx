@@ -301,11 +301,77 @@ export default function Konfigurator(props: Props) {
     } catch { funnel('fail', source); setFailed(true); } finally { setSending(false); }
   };
 
+  // A-0628: Auf dem Handy (bis 719 px) sitzt der Haupt-Knopf in einer festen unteren Leiste (CSS .kf-bar), links daneben „Fragen?“ (Chat) und „Zurück“.
+  // Die schwebende Chat-Taste des Widgets wird dort ausgeblendet (wie auf der Januar-Seite, A-0623); beim Tippen weicht die Leiste der Tastatur.
+  const leisteAktiv = !!gruppe && step !== 'fertig';
+  // Tastatur: Die Leiste wandert über die Tastatur (visualViewport) und blendet sich nur aus, wenn sie das Feld im Fokus verdecken würde.
+  const [tippt, setTippt] = useState(false);
+  useEffect(() => {
+    if (!leisteAktiv) return;
+    const vv = window.visualViewport;
+    const upd = () => {
+      const root = rootRef.current; if (!root) return;
+      const bar = root.querySelector('.kf-bar') as HTMLElement | null; if (!bar) return;
+      const mobil = window.matchMedia('(max-width:719px)').matches;
+      const kb = vv && mobil ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      const offen = kb > 120;
+      root.style.setProperty('--kf-kb', offen ? `${kb}px` : '0px');
+      let verdeckt = false;
+      const a = document.activeElement as HTMLElement | null;
+      if (offen && vv && a && root.contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes((a as HTMLInputElement).type)))) {
+        const r = a.getBoundingClientRect(); const barTop = vv.offsetTop + vv.height - bar.offsetHeight;
+        verdeckt = r.bottom + 8 > barTop && r.top < vv.offsetTop + vv.height;
+      }
+      setTippt(verdeckt);
+    };
+    upd();
+    vv?.addEventListener('resize', upd); vv?.addEventListener('scroll', upd);
+    document.addEventListener('focusin', upd); window.addEventListener('resize', upd); window.addEventListener('scroll', upd, { passive: true });
+    return () => { vv?.removeEventListener('resize', upd); vv?.removeEventListener('scroll', upd); document.removeEventListener('focusin', upd); window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd); rootRef.current?.style.removeProperty('--kf-kb'); setTippt(false); };
+  }, [leisteAktiv, step]);
+  // Achtung: Das Skript-Tag im Layout trägt dieselbe id „lena-chat“ wie der Widget-Host, deshalb den Host mit Shadow-Root suchen.
+  const chatHost = () => Array.from(document.querySelectorAll<HTMLElement>('[id="lena-chat"]')).find((e) => !!e.shadowRoot) || null;
+  const chatOeffnen = () => {
+    const lc = (window as unknown as { LenaChat?: { oeffnen?: () => void } }).LenaChat;
+    if (lc && typeof lc.oeffnen === 'function') lc.oeffnen(); else window.open('https://fit-inn-trier.de/kontakt', '_blank', 'noopener');
+  };
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width:719px)');
+    let n = 0;
+    const sync = () => {
+      const host = chatHost(); const sr = host?.shadowRoot;
+      if (!host || !sr) return;
+      let st = sr.getElementById('kf-leiste') as HTMLStyleElement | null;
+      if (!st) { st = document.createElement('style'); st.id = 'kf-leiste'; st.textContent = '@media(max-width:719px){.knopf,.gruss{display:none!important}}'; sr.appendChild(st); }
+      st.disabled = !leisteAktiv;
+      const bar = document.querySelector('.kf-bar') as HTMLElement | null;
+      host.style.setProperty('--lena-unten', leisteAktiv && mq.matches && bar ? `${bar.offsetHeight + 12}px` : '');
+    };
+    sync();
+    const iv = window.setInterval(() => { sync(); if (++n > 60) window.clearInterval(iv); }, 500);
+    window.addEventListener('resize', sync);
+    return () => {
+      window.clearInterval(iv); window.removeEventListener('resize', sync);
+      const host = chatHost(); const st = host?.shadowRoot?.getElementById('kf-leiste') as HTMLStyleElement | null;
+      if (st) st.disabled = true; host?.style.removeProperty('--lena-unten');
+    };
+  }, [leisteAktiv, tippt]);
+  const leiste = (cta: React.ReactNode) => (
+    <div className="kf-bar">
+      <button type="button" className="kf-chat" onClick={chatOeffnen} aria-label="Fragen? Chat öffnen">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.6.5-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5v-8Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+        <span>Fragen?</span>
+      </button>
+      {idx > 0 ? <button type="button" className="kf-bar-back" onClick={back} aria-label="Zurück zum vorherigen Schritt"><span aria-hidden="true">←</span></button> : null}
+      {cta}
+    </div>
+  );
+
   const pct = step === 'fertig' ? 100 : Math.round(((idx + 1) / STEPS.length) * 100);
   const vorname = f.vorname.trim();
 
   return (
-    <div className="kf" ref={rootRef} data-dir={dir} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined}>
+    <div className="kf" ref={rootRef} data-dir={dir} data-leiste={leisteAktiv ? '1' : undefined} data-tippt={tippt ? '1' : undefined} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined}>
       {dryRun ? <p className="kf-vorschau" role="note">Vorschau: Alles ist klickbar und die Termine sind echt, gebucht wird nichts.</p> : null}
 
       {!gruppe ? <div className="kf-card kf-warten" aria-busy="true"><p className="kf-muted">Einen Moment …</p></div> : <>
@@ -351,7 +417,7 @@ export default function Konfigurator(props: Props) {
               <label className={`kf-check ${show('kontaktja') ? 'bad' : ''}`}><input id="kf-kontaktja" type="checkbox" checked={kontaktJa} onChange={(e) => setKontaktJa(e.target.checked)} onBlur={() => touch('kontaktja')} aria-required="true" aria-invalid={!!show('kontaktja')} aria-describedby={show('kontaktja') ? 'kf-kontaktja-m' : undefined} /><span>{kontaktText[kanal]}</span></label>
               {show('kontaktja') ? <em id="kf-kontaktja-m" className="kf-err" role="alert">{err.kontaktja}</em> : null}
             </div>
-            <div className="kf-foot"><button type="submit" className="kf-cta">Weiter zum Termin</button></div>
+            <div className="kf-foot">{leiste(<button type="submit" className="kf-cta">Weiter zum Termin</button>)}</div>
             <p className="kf-why">Mit „Weiter“ speichern wir Vorname und Kontakt für deine Buchung. Buchst du nicht, löschen wir beides nach spätestens 30 Tagen. Nachname und Geburtsdatum senden wir erst, wenn du buchst. <a href={privacyHref} target="_blank" rel="noopener noreferrer">{privacyLabel}</a></p>
           </form>
         ) : null}
@@ -389,7 +455,7 @@ export default function Konfigurator(props: Props) {
                 <p className="kf-muted kf-live">Die Termine kommen live aus unserem Buchungssystem.</p>
               </>
             ) : null}
-            <div className="kf-foot"><button type="button" className="kf-cta" disabled={!slot} onClick={next}>{slot ? <>Weiter<small>{fmtFull(slot.startDateTime)}</small></> : 'Uhrzeit wählen'}</button></div>
+            <div className="kf-foot">{leiste(<button type="button" className="kf-cta" disabled={!slot} onClick={next}>{slot ? <>Weiter<small>{fmtFull(slot.startDateTime)}</small></> : 'Uhrzeit wählen'}</button>)}</div>
           </>
         ) : null}
 
@@ -450,7 +516,7 @@ export default function Konfigurator(props: Props) {
             {failed ? <p className="kf-alert" role="alert">Die Buchung hat leider nicht geklappt. Versuch es nochmal oder ruf uns an: <a href={phoneHref}>{phoneDisplay}</a> <button type="button" className="kf-link" onClick={() => go('termin')}>Anderen Termin wählen</button></p> : null}
 
             <div className="kf-foot">
-              <button type="button" className="kf-cta kf-book" disabled={sending} onClick={submit}>{sending ? 'Wird gebucht …' : 'Probetraining kostenlos buchen'}</button>
+              {leiste(<button type="button" className="kf-cta kf-book" disabled={sending} onClick={submit}>{sending ? 'Wird gebucht …' : 'Probetraining kostenlos buchen'}</button>)}
               <p className="kf-risk">Kostenlos und unverbindlich. Einen Vertrag gibt es erst nach dem Probetraining, nur wenn du willst.</p>
             </div>
             <p className="kf-trust"><b>4,8 ★ bei Google</b> · familiengeführt seit 1996</p>
