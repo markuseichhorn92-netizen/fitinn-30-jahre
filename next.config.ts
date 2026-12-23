@@ -11,10 +11,11 @@ const nextConfig: NextConfig = {
   },
   // 04.11.2026: 5-€-Aktion beendet -> Angebotsseiten dauerhaft auf die Hauptseite.
   // Bleiben erreichbar: /start (TV-QR), /freunde, /bestaetigung, /api/*.
+  // 23.12.2026 A-0631: Startadresse „/“ zeigt die Januar-Landingpage (Rewrite unten, keine Weiterleitung); nach Aktionsende (01.02.2027)
+  // leitet die Seite selbst per 302 auf die Hauptseite. Rückweg: Zeile „/“ hier wieder einfügen, Rewrite entfernen.
   async redirects() {
     const ziel = 'https://fit-inn-trier.de';
     return [
-      { source: '/', destination: ziel, permanent: true },
       { source: '/deal', destination: ziel, permanent: true },
       { source: '/deal/:path*', destination: ziel, permanent: true },
       { source: '/ziel', destination: ziel, permanent: true },
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        { source: '/', destination: '/angebot-start' },
         { source: '/black-week', destination: '/klar' },
         // 17.12.2026 A-0391: Lena-Website-Chat (Container lena-webchat) unter dieser Adresse einbinden:
         // <script src="https://angebot.fit-inn-trier.de/lena-chat/lena-chat.js" defer></script>. Rückweg: Zeile entfernen.
