@@ -65,6 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         kontaktText={w.kontaktText}
         kontaktFehler={w.kontaktFehler}
         rueckkehr={rueckkehr}
+        herkunftAn={process.env.HERKUNFT_AN === '1'}
       />
       <footer style={{ maxWidth: 720, margin: '0 auto', padding: '8px 16px 32px', textAlign: 'center', fontSize: 14, color: '#475467', fontFamily: `${outfit.style.fontFamily}, system-ui, sans-serif` }}>
         <WhatsAppKontakt tone="light" />

@@ -1,7 +1,7 @@
 // Anzeigen-Kennungen (Klick-IDs + UTM) aus der Einstiegsadresse – nur gelesen und in der Adresse weitergereicht, nichts gespeichert.
 // Grund: Der Buchungsknopf öffnet /konfigurator als neue Seite. Ohne Weitergabe gehen gclid/fbclid verloren, wenn die
 // Marketing-Einwilligung erst dort erteilt wird → Google/Meta können die Buchung keiner Anzeige zuordnen.
-const PARAMS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+const PARAMS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'quelle'] as const;
 
 function clean(v: string | null): string {
   return (v || '').replace(/[^A-Za-z0-9_.\-]/g, '').slice(0, 200);

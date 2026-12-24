@@ -5,6 +5,7 @@ import { mess } from '@/lib/messung';
 import { motivAusUrl } from '@/lib/absprung';
 import * as interest from '@/lib/interest';
 import { herkunftNotiz } from '@/lib/klickIds';
+import { herkunftErste, herkunftZeile } from '@/lib/herkunft';
 import { hasConsent } from '@/lib/consent';
 import { handyPruefen } from '@/lib/handy';
 import { gruppeFuerBesucher, idVergessen, kontaktSenden, neueId, type Gruppe, type Kanal } from '@/lib/kontaktTest';
@@ -36,7 +37,7 @@ type Props = {
   apiBaseUrl?: string; studioId?: number | string; bookingWindowDays?: number; dryRun?: boolean; source?: string;
   consentText: string; marketingText: string; nachfassText?: string; nachfassVariante?: string; einHakenText?: string; einHakenVersion?: string; privacyHref: string; privacyLabel?: string;
   phoneDisplay: string; phoneHref: string; noteSource?: string; confirmHref?: string;
-  kontaktAnteil?: number; kontaktText?: Record<Kanal, string>; kontaktFehler?: string; rueckkehr?: string;
+  kontaktAnteil?: number; kontaktText?: Record<Kanal, string>; kontaktFehler?: string; rueckkehr?: string; herkunftAn?: boolean;   // A-0661: Herkunft erfassen (Schalter HERKUNFT_AN, Standard aus)
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -93,7 +94,7 @@ export default function Konfigurator(props: Props) {
   const {
     apiBaseUrl = 'https://fit-inn-trier.api.magicline.com/connect/v1', studioId = 1210005460, bookingWindowDays = 14,
     dryRun = false, source = 'konfigurator', consentText, marketingText, nachfassText, nachfassVariante, einHakenText, einHakenVersion = '', privacyHref, privacyLabel = 'Datenschutz',
-    phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref, kontaktAnteil = 0, kontaktText, kontaktFehler = 'Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen.', rueckkehr = '',
+    phoneDisplay, phoneHref, noteSource = 'Gebucht über Konfigurator', confirmHref, kontaktAnteil = 0, kontaktText, kontaktFehler = 'Bitte setze den Haken, damit wir dir Bestätigung und Terminerinnerung schicken dürfen.', rueckkehr = '', herkunftAn = false,
   } = props;
   const testLaeuft = kontaktAnteil > 0 && !rueckkehr && !!kontaktText;
 
@@ -253,7 +254,7 @@ export default function Konfigurator(props: Props) {
     setTouched({ _all: true });
     if (!formValid || !slot || !dobIso || !handy.ok) { if (err.handy) document.getElementById('kf-handy')?.focus(); else if (err.bio) document.getElementById('kf-bio')?.focus(); else if (schlank && err.email) document.getElementById('kf-email')?.focus(); return; }
     const note = [
-      noteSource, handy.leer ? 'Kein Telefon angegeben' : `${handy.mobil ? 'Handy' : 'Telefon (Festnetz)'}: ${handy.nummer}`, herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
+      noteSource, handy.leer ? 'Kein Telefon angegeben' : `${handy.mobil ? 'Handy' : 'Telefon (Festnetz)'}: ${handy.nummer}`, herkunftAn ? herkunftZeile(herkunftErste()) : herkunftNotiz(), zielLabel && `Ziel: ${zielLabel}`, erfLabel && `Erfahrung: ${erfLabel}`,
       `Begleitung: ${trainer ? 'mit Trainer' : 'ohne Trainer'}`, einHakenText ? `Einwilligung: ein Kästchen (Kontakt, Angebote, Nachfrage) ${einHakenVersion}`.trim() : '', !trainer && f.bio ? 'Bio-Hinweis bestätigt' : '', f.hint.trim() && f.hintOk ? `Hinweis für Trainer: ${f.hint.trim().slice(0, 300)}` : '',
     ].filter(Boolean).join(' · ');
     setSending(true); setFailed(false); funnel('submit', source); funnel('kf_tel', handy.leer ? 'leer' : handy.mobil ? 'mobil' : 'festnetz');
@@ -268,6 +269,10 @@ export default function Konfigurator(props: Props) {
         if (!handy.leer && r.status >= 400 && r.status < 500) { funnel('kf_ohne_nummer', String(r.status)); r = await buchen(false); }
         if (!r.ok) throw new Error(String(r.status));
       } else { await new Promise((res) => setTimeout(res, 700)); }
+      // A-0661: Herkunft an die Zentrale (Lena, intern) – im Hintergrund, die Buchung hängt nicht davon ab; Fehler sieht der Kunde nie.
+      if (!dryRun && herkunftAn) {
+        try { const h = herkunftErste(); fetch('/api/herkunft', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...h, email: f.email.trim(), phone: handy.mobil ? handy.e164 : '' }) }).catch(() => null); } catch { /* egal */ }
+      }
       // A-0594: freiwilliges Ja zur Nachfrage bei verpasstem Probetraining speichern (eigener Haken A bzw. Werbe-Haken B).
       // Klappt das nicht, gilt die Buchung trotzdem und es wird später einfach nicht nachgefragt.
       const nachJa = einHakenText ? true : nachfassVariante === 'B' ? f.marketing : !!nachfassText && f.nachfass;     // A-0622: der eine Haken gilt auch für die Nachfrage
