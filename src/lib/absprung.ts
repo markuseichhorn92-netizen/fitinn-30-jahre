@@ -129,6 +129,8 @@ const REGELN: Record<string, { page: string; src: (s: string) => boolean }> = {
   faq: { page: BW, src: (s) => /^q([0-9]|1[0-5])$/.test(s) },
   kf_exit: { page: KF, src: (s) => KF_SCHRITTE.includes(s) || KF_FELDER.some((f) => s === `daten-${f}` || s === `kontakt-${f}`) },
   kf_err: { page: KF, src: (s) => KF_FELDER.includes(s) },
+  kf_slots: { page: KF, src: (s) => s === 'ok' || s === 'leer' || s === 'fehler' }, // A-0763: Termine aus Magicline geladen (ok), keine frei (leer) oder Abruf gescheitert (fehler)
+  kf_slot: { page: KF, src: (s) => s === 'naechster' || s === 'tag' }, // A-0763: Termin gewählt (Knopf „Nächster freier Termin“ oder über Tag und Uhrzeit)
   kz_start: { page: KF, src: (s) => s === 'a' || s === 'b' }, // A-0598: Besucher je Test-Gruppe (a = heutiges Formular, b = Kontakt zuerst), nur bei laufendem Test
   kz_ok: { page: KF, src: (s) => s === 'a' || s === 'b' }, // A-0598: Buchung je Test-Gruppe
   kf_ohne_nummer: { page: KF, src: (s) => /^4\d\d$/.test(s) }, // A-0444: Magicline lehnte Buchung mit Handynummer ab (HTTP-Status)

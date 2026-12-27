@@ -144,8 +144,8 @@ export default function Konfigurator(props: Props) {
     const ctrl = new AbortController();
     fetch(`${apiBaseUrl}/trialsession?studioId=${studioId}&startDate=${iso(today)}&endDate=${iso(end)}`, { signal: ctrl.signal })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then((d: any) => { const now = Date.now(); const arr: Slot[] = (Array.isArray(d.slots) ? d.slots : []).filter((s: Slot) => new Date(s.startDateTime).getTime() > now); setSlots(arr); setSlotState(arr.length ? 'ok' : 'empty'); })
-      .catch((e) => { if (e?.name !== 'AbortError') setSlotState('error'); });
+      .then((d: any) => { const now = Date.now(); const arr: Slot[] = (Array.isArray(d.slots) ? d.slots : []).filter((s: Slot) => new Date(s.startDateTime).getTime() > now); setSlots(arr); setSlotState(arr.length ? 'ok' : 'empty'); funnel('kf_slots', arr.length ? 'ok' : 'leer'); })   // A-0763: Messung, ob Termine ankommen
+      .catch((e) => { if (e?.name !== 'AbortError') { setSlotState('error'); funnel('kf_slots', 'fehler'); } });
     return () => ctrl.abort();
   }, [apiBaseUrl, studioId, bookingWindowDays]);
 
@@ -435,7 +435,7 @@ export default function Konfigurator(props: Props) {
             {slotState === 'ok' ? (
               <>
                 {nextSlot ? (
-                  <button type="button" className={`kf-next ${slot?.startDateTime === nextSlot.startDateTime ? 'on' : ''}`} onClick={() => { setDay(dayKey(nextSlot.startDateTime)); setSlot(nextSlot); }}>
+                  <button type="button" className={`kf-next ${slot?.startDateTime === nextSlot.startDateTime ? 'on' : ''}`} onClick={() => { setDay(dayKey(nextSlot.startDateTime)); setSlot(nextSlot); funnel('kf_slot', 'naechster'); }}>
                     <span>Nächster freier Termin</span><strong>{fmtFull(nextSlot.startDateTime)}</strong>
                   </button>
                 ) : null}
@@ -454,7 +454,7 @@ export default function Konfigurator(props: Props) {
                 {day ? groups.map((g) => (
                   <div key={g.l} className="kf-tg"><span className="kf-label">{g.l}</span>
                     <div className="kf-times">{g.items.map((s) => (
-                      <button key={s.startDateTime} type="button" className={`kf-time ${slot?.startDateTime === s.startDateTime ? 'on' : ''}`} aria-pressed={slot?.startDateTime === s.startDateTime} onClick={() => setSlot(s)}>{fmtTime(s.startDateTime)}</button>
+                      <button key={s.startDateTime} type="button" className={`kf-time ${slot?.startDateTime === s.startDateTime ? 'on' : ''}`} aria-pressed={slot?.startDateTime === s.startDateTime} onClick={() => { setSlot(s); funnel('kf_slot', 'tag'); }}>{fmtTime(s.startDateTime)}</button>
                     ))}</div></div>
                 )) : <p className="kf-muted">Wähl oben einen Tag, die Uhrzeiten erscheinen dann hier.</p>}
                 <p className="kf-muted kf-live">Die Termine kommen live aus unserem Buchungssystem.</p>
