@@ -8,6 +8,7 @@ import { herkunftNotiz } from '@/lib/klickIds';
 import { herkunftErste, herkunftZeile } from '@/lib/herkunft';
 import { hasConsent } from '@/lib/consent';
 import { handyPruefen } from '@/lib/handy';
+import { KF_FIX_ALLE, kfFixAktiv } from '@/lib/kfFix';
 import { gruppeFuerBesucher, idVergessen, kontaktSenden, neueId, type Gruppe, type Kanal } from '@/lib/kontaktTest';
 import {
   ZIELE, ERFAHRUNGEN, SCHWERPUNKTE, VORSCHLAG,
@@ -98,6 +99,8 @@ export default function Konfigurator(props: Props) {
   } = props;
   const testLaeuft = kontaktAnteil > 0 && !rueckkehr && !!kontaktText;
 
+  const [fix, setFix] = useState<boolean>(KF_FIX_ALLE);   // A-0763: Leiste über dem Cookie-Hinweis (zuerst nur mit ?kfv=1)
+  useEffect(() => { if (kfFixAktiv()) setFix(true); }, []);
   const [gruppe, setGruppe] = useState<Gruppe | null>(testLaeuft ? null : 'a'); // null = noch nicht zugeteilt (nur bei laufendem Test, bis die Seite bereit ist)
   const STEPS = gruppe === 'b' ? STEPS_B : STEPS_A;
   const schlank = gruppe === 'b' || !!rueckkehr;
@@ -376,7 +379,7 @@ export default function Konfigurator(props: Props) {
   const vorname = f.vorname.trim();
 
   return (
-    <div className="kf" ref={rootRef} data-dir={dir} data-leiste={leisteAktiv ? '1' : undefined} data-tippt={tippt ? '1' : undefined} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined}>
+    <div className="kf" ref={rootRef} data-dir={dir} data-leiste={leisteAktiv ? '1' : undefined} data-tippt={tippt ? '1' : undefined} data-gruppe={testLaeuft ? gruppe || 'offen' : undefined} data-fix={fix ? '1' : undefined}>
       {dryRun ? <p className="kf-vorschau" role="note">Vorschau: Alles ist klickbar und die Termine sind echt, gebucht wird nichts.</p> : null}
 
       {!gruppe ? <div className="kf-card kf-warten" aria-busy="true"><p className="kf-muted">Einen Moment …</p></div> : <>

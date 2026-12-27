@@ -175,9 +175,9 @@
     background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(20, 37, 45, .10); transform: translateY(calc(-1 * var(--kf-kb, 0px))); transition: transform .2s var(--ease); }
   @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) { .kf-bar { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
   .kf[data-tippt] .kf-bar { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
-  /* A-0763: Solange der Cookie-Hinweis offen ist (ConsentBanner setzt --fi-consent-h), sitzt die Leiste darüber. Vorher lag der Hinweis (z-index 2147483600) genau auf „Weiter“ und der Knopf war nicht antippbar. */
-  html.fi-consent-open .kf-bar { bottom: var(--fi-consent-h, 0px); padding-bottom: 10px; }
-  html.fi-consent-open main:has(.kf[data-leiste]) { padding-bottom: calc(96px + var(--fi-consent-h, 0px)); }
+  /* A-0763: Solange der Cookie-Hinweis offen ist (ConsentBanner setzt --fi-consent-h), sitzt die Leiste darüber (Schalter src/lib/kfFix.ts, zuerst nur mit ?kfv=1). Vorher lag der Hinweis (z-index 2147483600) genau auf „Weiter“ und der Knopf war nicht antippbar. */
+  html.fi-consent-open .kf[data-fix] .kf-bar { bottom: var(--fi-consent-h, 0px); padding-bottom: 10px; }
+  html.fi-consent-open main:has(.kf[data-fix][data-leiste]) { padding-bottom: calc(96px + var(--fi-consent-h, 0px)); }
   .kf-chat, .kf-bar-back { display: flex; flex: none; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--petrol); cursor: pointer; padding: 0; }
   .kf-chat { flex-direction: column; gap: 1px; width: 64px; font-size: 12px; font-weight: 700; line-height: 1.1; }
   .kf-bar-back { width: 52px; font-size: 22px; font-weight: 800; }

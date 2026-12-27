@@ -19,9 +19,16 @@ const consent = readFileSync('src/components/ConsentBanner.tsx', 'utf8');
 
 test('Leiste sitzt bei offenem Cookie-Hinweis darüber (nur Handy-Block, bestehende Regeln unverändert)', () => {
   assert.match(consent, /setProperty\('--fi-consent-h'/);
-  assert.match(css, /@media \(max-width: 719px\) \{[\s\S]*html\.fi-consent-open \.kf-bar \{ bottom: var\(--fi-consent-h, 0px\);/);
-  assert.match(css, /html\.fi-consent-open main:has\(\.kf\[data-leiste\]\) \{ padding-bottom: calc\(96px \+ var\(--fi-consent-h, 0px\)\)/);
+  assert.match(css, /@media \(max-width: 719px\) \{[\s\S]*html\.fi-consent-open \.kf\[data-fix\] \.kf-bar \{ bottom: var\(--fi-consent-h, 0px\);/);
+  assert.match(css, /html\.fi-consent-open main:has\(\.kf\[data-fix\]\[data-leiste\]\) \{ padding-bottom: calc\(96px \+ var\(--fi-consent-h, 0px\)\)/);
   assert.match(css, /\.kf-bar \{ display: flex; position: fixed; left: 0; right: 0; bottom: 0;/);   // Grundregel bleibt
+});
+test('Schalter: Standard nur mit ?kfv=1, mit KF_FIX_ALLE für alle', () => {
+  const f = readFileSync('src/lib/kfFix.ts', 'utf8');
+  assert.match(f, /export const KF_FIX_ALLE = false;/);
+  assert.match(f, /get\('kfv'\) === '1'/);
+  assert.match(k, /data-fix=\{fix \? '1' : undefined\}/);
+  assert.match(k, /useState<boolean>\(KF_FIX_ALLE\)/);
 });
 test('Messung: Termin-Abruf (ok/leer/fehler) und Terminwahl (naechster/tag) – keine Personendaten, feste Werte', () => {
   assert.match(k, /funnel\('kf_slots', arr\.length \? 'ok' : 'leer'\)/);
